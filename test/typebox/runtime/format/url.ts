@@ -54,3 +54,17 @@ Test('Should Url 12', () => {
 Test('Should Url 13', () => {
   Assert.IsFalse(Format.IsUrl('http://example.com:port')) // invalid port
 })
+// ------------------------------------------------------------------
+// Coverage
+// ------------------------------------------------------------------
+Test('Should Url 14', () => {
+  Assert.IsTrue(Format.IsUrl(`https://example.com/${'a'.repeat(1005)}`))
+})
+
+Test('Should Url 15', () => {
+  Assert.IsTrue(Format.IsUrl('ftp://example.com/resource'))
+})
+
+Test('Should Url 16', () => {
+  Assert.IsTrue(Format.IsUrl('mailto:user@example.com'))
+})

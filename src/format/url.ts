@@ -26,11 +26,13 @@ THE SOFTWARE.
 
 ---------------------------------------------------------------------------*/
 
+const Url = /^https?:\/\/(?:[a-z\d]+(?:-[a-z\d]+)*\.)+[a-z]{2,}(?::\d{1,4})?(?:[#/?]|$)/i
+
 /**
  * Returns true if the value is a valid Uniform Resource Locator
  * @specification https://datatracker.ietf.org/doc/html/rfc3986
  * @specification https://datatracker.ietf.org/doc/html/rfc3987
  */
 export function IsUrl(value: string): boolean {
-  return URL.canParse(value)
+  return (value.length <= 1024 && Url.test(value)) || URL.canParse(value)
 }
