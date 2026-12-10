@@ -14,5 +14,32 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "validation of date-time leap seconds",
+    "compatibility": "9999",
+    "tags": [
+      "format-assertion"
+    ],
+    "schema": {
+      "format": "date-time"
+    },
+    "tests": [
+      {
+        "description": "a leap second before the first published leap second",
+        "data": "1971-12-31T23:59:60Z",
+        "valid": false
+      },
+      {
+        "description": "a leap second at the end of a June that did not have one",
+        "data": "2016-06-30T23:59:60Z",
+        "valid": false
+      },
+      {
+        "description": "a leap second after the last published leap second",
+        "data": "2026-12-31T23:59:60Z",
+        "valid": false
+      }
+    ]
   }
 ]

@@ -115,11 +115,12 @@ export function IsMultipleOf(dividend: bigint | number, divisor: bigint | number
   if (IsBigInt(dividend) || IsBigInt(divisor)) {
     return BigInt(dividend) % BigInt(divisor) === 0n
   }
-  const tolerance = 1e-10
   if (!IsNumber(dividend)) return true
-  if (IsInteger(dividend) && (1 / divisor) % 1 === 0) return true
   const mod = dividend % divisor
-  return Math.min(Math.abs(mod), Math.abs(mod - divisor), Math.abs(mod + divisor)) < tolerance
+  if (IsInteger(dividend)) return mod === 0 || (1 / divisor) % 1 === 0
+  const absMod = Math.abs(mod)
+  const distance = Math.min(absMod, Math.abs(divisor) - absMod)
+  return distance <= Number.EPSILON * Math.abs(dividend)
 }
 // ------------------------------------------------------------------
 // IsClassInstance

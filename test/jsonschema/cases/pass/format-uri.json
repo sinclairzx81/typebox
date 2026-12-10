@@ -257,6 +257,31 @@
         "description": "an IPv6 address without enclosing brackets is invalid",
         "data": "http://2001:0db8:85a3:0000:0000:8a2e:0370:7334",
         "valid": false
+      },
+      {
+        "description": "a URI with a port is valid",
+        "data": "http://example.com:8080/",
+        "valid": true
+      },
+      {
+        "description": "a URI with an IPv6 literal and a port is valid",
+        "data": "http://[::1]:8080/",
+        "valid": true
+      },
+      {
+        "description": "a URI with user information before an IPv6 literal is valid",
+        "data": "http://user@[::1]/",
+        "valid": true
+      },
+      {
+        "description": "a URI with an empty port is valid",
+        "data": "http://example.com:/",
+        "valid": true
+      },
+      {
+        "description": "a line feed before the colon of the scheme is invalid",
+        "data": "http\n://example.com/",
+        "valid": false
       }
     ]
   }

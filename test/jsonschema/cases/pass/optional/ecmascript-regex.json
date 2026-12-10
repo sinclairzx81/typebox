@@ -8,13 +8,47 @@
     "tests": [
       {
         "description": "matches in Python, but not in ECMA 262",
-        "data": "abc\\n",
+        "data": "abc\n",
         "valid": false
       },
       {
         "description": "matches",
         "data": "abc",
         "valid": true
+      }
+    ]
+  },
+  {
+    "description": "ECMA 262 regex . does not match line terminators",
+    "schema": {
+      "type": "string",
+      "pattern": "^.$"
+    },
+    "tests": [
+      {
+        "description": "any other character matches",
+        "data": "a",
+        "valid": true
+      },
+      {
+        "description": "line feed does not match",
+        "data": "\n",
+        "valid": false
+      },
+      {
+        "description": "carriage return does not match",
+        "data": "\r",
+        "valid": false
+      },
+      {
+        "description": "line separator does not match",
+        "data": " ",
+        "valid": false
+      },
+      {
+        "description": "paragraph separator does not match",
+        "data": " ",
+        "valid": false
       }
     ]
   },

@@ -138,7 +138,7 @@ function MatchWithId(schema: Schema.XSchemaObject, base: URL, ref: URL): Schema.
   if (!Schema.IsId(schema)) return undefined
   if (Guard.IsEqual(schema.$id, ref.hash)) return schema
   const absoluteRef = new URL(ref.href, base.href)
-  if (Guard.IsEqual(base.pathname, absoluteRef.pathname)) return ref.hash.startsWith('#') ? MatchWithHash(schema, ref) : schema
+  if (Guard.IsEqual(CanonicalHref(base), CanonicalHref(absoluteRef))) return ref.hash.startsWith('#') ? MatchWithHash(schema, ref) : schema
   return undefined
 }
 function MatchWithAnchor(schema: Schema.XSchemaObject, base: URL, ref: URL): Schema.XSchema | undefined {
