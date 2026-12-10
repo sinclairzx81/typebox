@@ -96,32 +96,44 @@ Test('Should guard IsMultipleOf: 1', () => {
 Test('Should guard IsMultipleOf: 2', () => {
   Assert.IsEqual(Guard.IsMultipleOf(7, 3), false)
 })
-Test('Should guard IsMultipleOf: float', () => {
+Test('Should guard IsMultipleOf: 3', () => {
   Assert.IsEqual(Guard.IsMultipleOf(4.5, 1.5), true)
 })
-Test('Should guard IsMultipleOf: non-number', () => {
+Test('Should guard IsMultipleOf: 4', () => {
   Assert.IsEqual(Guard.IsMultipleOf('not-a-number' as never, 3), true)
 })
-Test('Should guard IsMultipleOf: tolerance', () => {
+Test('Should guard IsMultipleOf: 5', () => {
   Assert.IsEqual(Guard.IsMultipleOf(0.1 + 0.2, 0.3), true)
 })
-Test('Should guard IsMultipleOf: 1', () => {
+Test('Should guard IsMultipleOf: 6', () => {
   Assert.IsEqual(Guard.IsMultipleOf(BigInt(6), 3), true)
 })
-Test('Should guard IsMultipleOf: 2', () => {
+Test('Should guard IsMultipleOf: 7', () => {
   Assert.IsEqual(Guard.IsMultipleOf(BigInt(7), 3), false)
 })
-Test('Should guard IsMultipleOf: 3', () => {
+Test('Should guard IsMultipleOf: 8', () => {
   Assert.IsEqual(Guard.IsMultipleOf(BigInt(6), BigInt(3)), true)
 })
-Test('Should guard IsMultipleOf: 4', () => {
+Test('Should guard IsMultipleOf: 9', () => {
   Assert.IsEqual(Guard.IsMultipleOf(BigInt(7), BigInt(3)), false)
 })
-Test('Should guard IsMultipleOf: 5', () => {
+Test('Should guard IsMultipleOf: 10', () => {
   Assert.IsEqual(Guard.IsMultipleOf(6, BigInt(3)), true)
 })
-Test('Should guard IsMultipleOf: 2', () => {
+Test('Should guard IsMultipleOf: 11', () => {
   Assert.IsEqual(Guard.IsMultipleOf(7, BigInt(3)), false)
+})
+Test('Should guard IsMultipleOf: 12', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(8.75000000000001, 0.25), false)
+})
+Test('Should guard IsMultipleOf: 13', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(1e-20, 1), false)
+})
+Test('Should guard IsMultipleOf: 14', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(1e20, 3), false)
+})
+Test('Should guard IsMultipleOf: 15', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(1e308, 0.5), true)
 })
 // ------------------------------------------------------------------
 // Guard.IsHasPropertyKey

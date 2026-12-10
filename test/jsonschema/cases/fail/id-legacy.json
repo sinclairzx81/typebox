@@ -430,5 +430,186 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "$ref with a parent directory segment (id)",
+    "compatibility": "=4",
+    "comment": "RFC 3986 5.2.4: \"..\" removes the last segment of the merged path",
+    "schema": {
+      "id": "http://example.com/a/b/c.json",
+      "allOf": [
+        {
+          "$ref": "../d.json"
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://example.com/a/d.json",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "$ref with two parent directory segments (id)",
+    "compatibility": "=4",
+    "schema": {
+      "id": "http://example.com/a/b/c.json",
+      "allOf": [
+        {
+          "$ref": "../../d.json"
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://example.com/d.json",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "$ref ending in a parent directory segment (id)",
+    "compatibility": "=4",
+    "comment": "RFC 3986 5.2.4: a trailing \"..\" leaves the path ending in \"/\"",
+    "schema": {
+      "id": "http://example.com/a/b/c.json",
+      "allOf": [
+        {
+          "$ref": "x/.."
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://example.com/a/b/",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "$ref ending in a current directory segment (id)",
+    "compatibility": "=4",
+    "comment": "RFC 3986 5.2.4: a trailing \".\" leaves the path ending in \"/\"",
+    "schema": {
+      "id": "http://example.com/a.json",
+      "allOf": [
+        {
+          "$ref": "x/."
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://example.com/x/",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "$ref with only a query (id)",
+    "compatibility": "=4",
+    "comment": "RFC 3986 5.2.2: a reference with an empty path keeps the base path and replaces the query",
+    "schema": {
+      "id": "http://example.com/a.json?x",
+      "allOf": [
+        {
+          "$ref": "?y"
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://example.com/a.json?y",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "$ref with a network-path reference (id)",
+    "compatibility": "=4",
+    "comment": "RFC 3986 5.2.2: a reference starting with \"//\" keeps only the scheme of the base URI",
+    "schema": {
+      "id": "http://example.com/a.json",
+      "allOf": [
+        {
+          "$ref": "//other.example.com/b.json"
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://other.example.com/b.json",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "$ref against a base URI with an authority and an empty path (id)",
+    "compatibility": "=4",
+    "comment": "RFC 3986 5.2.3: merging with an empty base path that has an authority starts the path with \"/\"; normalizing the base to \"http://example.com/\" first gives the same result",
+    "schema": {
+      "id": "http://example.com",
+      "allOf": [
+        {
+          "$ref": "foo.json"
+        }
+      ],
+      "definitions": {
+        "target": {
+          "id": "http://example.com/foo.json",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a string is valid",
+        "data": "foo",
+        "valid": true
+      }
+    ]
   }
 ]

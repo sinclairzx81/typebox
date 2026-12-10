@@ -178,6 +178,29 @@
         "description": "square brackets are not allowed in a path segment",
         "data": "http://ƒøø.ßår/[::1]",
         "valid": false
+      },
+      {
+        "description": "a valid IRI with a port",
+        "data": "http://ƒøø.ßår:8080/",
+        "valid": true
+      },
+      {
+        "description": "an empty port is valid",
+        "comment": "RFC 3986, Section 3.2.3: port = *DIGIT, so zero digits is permitted",
+        "data": "http://example.com:/",
+        "valid": true
+      },
+      {
+        "description": "a valid IRI with an IPv6 literal and port",
+        "comment": "RFC 3987, Section 2.2: iauthority = [ iuserinfo \"@\" ] ihost [ \":\" port ], no restriction on combining IP-literal with port",
+        "data": "http://[::1]:8080/",
+        "valid": true
+      },
+      {
+        "description": "an at-sign in a rootless path is valid",
+        "comment": "RFC 3987, Section 2.2: ipath-rootless is made of ipchar, which includes \"@\". Without \"//\" there is no iauthority, so \"@\" is not a userinfo delimiter.",
+        "data": "mailto:user@example.com",
+        "valid": true
       }
     ]
   }

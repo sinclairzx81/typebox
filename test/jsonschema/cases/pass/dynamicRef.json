@@ -1380,6 +1380,37 @@
     ]
   },
   {
+    "description": "A $ref to a $dynamicAnchor ignores a $dynamicAnchor of the same name in the dynamic scope",
+    "compatibility": "=2020",
+    "schema": {
+      "$id": "https://test.json-schema.org/ref-to-dynamic-anchor-is-static/root",
+      "$ref": "inner#item",
+      "$defs": {
+        "outer": {
+          "$dynamicAnchor": "item",
+          "type": "null"
+        },
+        "inner": {
+          "$id": "inner",
+          "$dynamicAnchor": "item",
+          "type": "string"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "A string is valid",
+        "data": "a string",
+        "valid": true
+      },
+      {
+        "description": "Null is invalid",
+        "data": null,
+        "valid": false
+      }
+    ]
+  },
+  {
     "description": "A $dynamicRef without anchor in fragment behaves identical to $ref",
     "compatibility": "=2020",
     "schema": {
@@ -1745,6 +1776,64 @@
         "data": {
           "false": 1
         },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "$dynamicRef alongside $ref",
+    "compatibility": "9999",
+    "schema": {
+      "$ref": "#/$defs/integer",
+      "$dynamicRef": "atLeastFive",
+      "$defs": {
+        "integer": {
+          "type": "integer"
+        },
+        "atLeastFive": {
+          "$dynamicAnchor": "atLeastFive",
+          "minimum": 5
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a value valid against both is valid",
+        "data": 6,
+        "valid": true
+      },
+      {
+        "description": "a value valid only against $ref is invalid",
+        "data": 1,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "$dynamicRef alongside $ref (2020)",
+    "compatibility": "=2020",
+    "schema": {
+      "$ref": "#/$defs/integer",
+      "$dynamicRef": "#atLeastFive",
+      "$defs": {
+        "integer": {
+          "type": "integer"
+        },
+        "atLeastFive": {
+          "$dynamicAnchor": "atLeastFive",
+          "minimum": 5
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "a value valid against both is valid",
+        "data": 6,
+        "valid": true
+      },
+      {
+        "description": "a value valid only against $ref is invalid",
+        "data": 1,
         "valid": false
       }
     ]

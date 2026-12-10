@@ -57,6 +57,21 @@
     ]
   },
   {
+    "description": "divisibleBy instance very close to a multiple",
+    "comment": "A tolerance that scales with the quotient (e.g. 1e-10 times the quotient) would accept the invalid instance",
+    "compatibility": "=3",
+    "schema": {
+      "divisibleBy": 0.25
+    },
+    "tests": [
+      {
+        "description": "8.75000000000001 is not divisible by 0.25",
+        "data": 8.75000000000001,
+        "valid": false
+      }
+    ]
+  },
+  {
     "description": "divisibleBy when float division = inf",
     "compatibility": "=3",
     "schema": {
@@ -67,6 +82,21 @@
       {
         "description": "invalid, but naive implementations may raise an overflow error",
         "data": 1e+308,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "divisibleBy instance much smaller than the divisor",
+    "comment": "A tolerance with a fixed minimum size would accept every instance close to zero",
+    "compatibility": "=3",
+    "schema": {
+      "divisibleBy": 1
+    },
+    "tests": [
+      {
+        "description": "1e-20 is not divisible by 1",
+        "data": 1e-20,
         "valid": false
       }
     ]

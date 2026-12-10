@@ -258,6 +258,38 @@
     ]
   },
   {
+    "description": "validation of date-time leap seconds",
+    "compatibility": "9999",
+    "tags": [
+      "format-assertion"
+    ],
+    "schema": {
+      "format": "date-time"
+    },
+    "tests": [
+      {
+        "description": "the first published leap second",
+        "data": "1972-06-30T23:59:60Z",
+        "valid": true
+      },
+      {
+        "description": "the last published leap second",
+        "data": "2016-12-31T23:59:60Z",
+        "valid": true
+      },
+      {
+        "description": "a published leap second with a plus offset across midnight",
+        "data": "2017-01-01T05:29:60+05:30",
+        "valid": true
+      },
+      {
+        "description": "a minus offset moves a published date and time off the leap second",
+        "data": "1998-12-31T23:59:60-08:00",
+        "valid": false
+      }
+    ]
+  },
+  {
     "description": "validation of date-time strings with RFC 9557 suffixes",
     "compatibility": "9999",
     "tags": [
