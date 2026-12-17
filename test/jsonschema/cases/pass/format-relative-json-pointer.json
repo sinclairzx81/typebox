@@ -169,6 +169,26 @@
         "valid": false
       },
       {
+        "description": "Unicode characters in the json-pointer part",
+        "data": "0/foo/bar/😎",
+        "valid": true
+      },
+      {
+        "description": "control characters in the json-pointer part",
+        "data": "0/foo\u0000bar\n\tbaz",
+        "valid": true
+      },
+      {
+        "description": "percent sign in the json-pointer part",
+        "data": "0/c%d",
+        "valid": true
+      },
+      {
+        "description": "space as a reference token in the json-pointer part",
+        "data": "0/ ",
+        "valid": true
+      },
+      {
         "description": "trailing newline after the non-negative integer",
         "data": "1\n",
         "valid": false

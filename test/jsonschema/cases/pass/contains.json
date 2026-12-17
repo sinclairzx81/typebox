@@ -218,6 +218,114 @@
     ]
   },
   {
+    "description": "prefixItems + contains",
+    "compatibility": "2020",
+    "schema": {
+      "prefixItems": [
+        true,
+        {
+          "type": "number"
+        }
+      ],
+      "contains": {
+        "const": "admin"
+      }
+    },
+    "tests": [
+      {
+        "description": "empty array",
+        "data": [],
+        "valid": false
+      },
+      {
+        "description": "shorter than the tuple, no matching item",
+        "data": [
+          "user"
+        ],
+        "valid": false
+      },
+      {
+        "description": "shorter than the tuple, matching item",
+        "data": [
+          "admin"
+        ],
+        "valid": true
+      },
+      {
+        "description": "longer than the tuple, no matching item",
+        "data": [
+          "user",
+          1,
+          "guest"
+        ],
+        "valid": false
+      },
+      {
+        "description": "longer than the tuple, matching item after it",
+        "data": [
+          "user",
+          1,
+          "admin"
+        ],
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "items array + contains",
+    "compatibility": "6,<=2019",
+    "schema": {
+      "items": [
+        true,
+        {
+          "type": "number"
+        }
+      ],
+      "contains": {
+        "const": "admin"
+      }
+    },
+    "tests": [
+      {
+        "description": "empty array",
+        "data": [],
+        "valid": false
+      },
+      {
+        "description": "shorter than the tuple, no matching item",
+        "data": [
+          "user"
+        ],
+        "valid": false
+      },
+      {
+        "description": "shorter than the tuple, matching item",
+        "data": [
+          "admin"
+        ],
+        "valid": true
+      },
+      {
+        "description": "longer than the tuple, no matching item",
+        "data": [
+          "user",
+          1,
+          "guest"
+        ],
+        "valid": false
+      },
+      {
+        "description": "longer than the tuple, matching item after it",
+        "data": [
+          "user",
+          1,
+          "admin"
+        ],
+        "valid": true
+      }
+    ]
+  },
+  {
     "description": "contains with false if subschema",
     "compatibility": "7",
     "schema": {

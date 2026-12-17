@@ -14,6 +14,13 @@
           "bar": 2
         },
         "valid": false
+      },
+      {
+        "description": "a null value still triggers the dependency",
+        "data": {
+          "bar": null
+        },
+        "valid": false
       }
     ]
   }

@@ -35,14 +35,43 @@ import { BuildSchema, CheckSchema, ErrorSchema } from './schema.ts'
 import { EmitGuard as E } from '../../guard/index.ts'
 
 // ------------------------------------------------------------------
+// BuildIfStandard
+// ------------------------------------------------------------------
+function BuildIfStandard(stack: Stack.XStack, context: BuildContext, schema: Schema.XIf, value: string): string {
+  const thenSchema = Schema.IsThen(schema) ? schema.then : true
+  const elseSchema = Schema.IsElse(schema) ? schema.else : true
+  const isIf = E.Call(E.ArrowFunction(['context'], BuildSchema(stack, context, schema.if, value)), ['ifContext'])
+  const isThen = E.Call(E.ArrowFunction(['context'], BuildSchema(stack, context, thenSchema, value)), ['thenContext'])
+  const isElse = E.Call(E.ArrowFunction(['context'], BuildSchema(stack, context, elseSchema, value)), ['elseContext'])
+  return E.Call(E.ArrowFunction(['context'], E.Statements([
+    E.ConstDeclaration('ifContext', E.New('CheckContext', [])),
+    E.ConstDeclaration('thenContext', E.New('CheckContext', [])),
+    E.ConstDeclaration('elseContext', E.New('CheckContext', [])),
+    E.ConstDeclaration('isIf', isIf),
+    E.Return(E.Ternary('isIf',
+      E.And(isThen, context.Merge(E.ArrayLiteral(['ifContext', 'thenContext']))),
+      E.And(isElse, context.Merge(E.ArrayLiteral(['elseContext'])))))
+  ])), ['context'])
+}
+// ------------------------------------------------------------------
+// BuildIfFast
+// ------------------------------------------------------------------
+function BuildIfFast(stack: Stack.XStack, context: BuildContext, schema: Schema.XIf, value: string): string {
+  const thenSchema = Schema.IsThen(schema) ? schema.then : true
+  const elseSchema = Schema.IsElse(schema) ? schema.else : true
+  return E.Ternary(
+    BuildSchema(stack, context, schema.if, value),
+    BuildSchema(stack, context, thenSchema, value),
+    BuildSchema(stack, context, elseSchema, value)
+  )
+}
+// ------------------------------------------------------------------
 // Build
 // ------------------------------------------------------------------
 export function BuildIf(stack: Stack.XStack, context: BuildContext, schema: Schema.XIf, value: string): string {
-  const thenSchema = Schema.IsThen(schema) ? schema.then : true
-  const elseSchema = Schema.IsElse(schema) ? schema.else : true
-  return E.Ternary(BuildSchema(stack, context, schema.if, value),
-    BuildSchema(stack, context, thenSchema, value),
-    BuildSchema(stack, context, elseSchema, value))
+  return context.UseUnevaluated()
+    ? BuildIfStandard(stack, context, schema, value)
+    : BuildIfFast(stack, context, schema, value)
 }
 // ------------------------------------------------------------------
 // Check
@@ -50,9 +79,12 @@ export function BuildIf(stack: Stack.XStack, context: BuildContext, schema: Sche
 export function CheckIf(stack: Stack.XStack, context: CheckContext, schema: Schema.XIf, value: unknown): boolean {
   const thenSchema = Schema.IsThen(schema) ? schema.then : true
   const elseSchema = Schema.IsElse(schema) ? schema.else : true
-  return CheckSchema(stack, context, schema.if, value)
-    ? CheckSchema(stack, context, thenSchema, value)
-    : CheckSchema(stack, context, elseSchema, value)
+  const ifContext = new CheckContext()
+  const thenContext = new CheckContext()
+  const elseContext = new CheckContext()
+  return CheckSchema(stack, ifContext, schema.if, value)
+    ? CheckSchema(stack, thenContext, thenSchema, value) && context.Merge([ifContext, thenContext])
+    : CheckSchema(stack, elseContext, elseSchema, value) && context.Merge([elseContext])
 }
 // ------------------------------------------------------------------
 // Error
@@ -60,12 +92,15 @@ export function CheckIf(stack: Stack.XStack, context: CheckContext, schema: Sche
 export function ErrorIf(stack: Stack.XStack, context: ErrorContext, schemaPath: string, instancePath: string, schema: Schema.XIf, value: unknown): boolean {
   const thenSchema = Schema.IsThen(schema) ? schema.then : true
   const elseSchema = Schema.IsElse(schema) ? schema.else : true
-  const trueContext = new ErrorContext()
-  const isIf = ErrorSchema(stack, trueContext, `${schemaPath}/if`, instancePath, schema.if, value)
-    ? ErrorSchema(stack, trueContext, `${schemaPath}/then`, instancePath, thenSchema, value) ||
-    context.AddError('if', schemaPath, instancePath, { failingKeyword: 'then' })
-    : ErrorSchema(stack, context, `${schemaPath}/else`, instancePath, elseSchema, value) ||
-    context.AddError('if', schemaPath, instancePath, { failingKeyword: 'else' })
-  if (isIf) context.Merge([trueContext])
-  return isIf
+  const ifContext = new ErrorContext()
+  const thenContext = new ErrorContext()
+  const elseContext = new ErrorContext()
+  return ErrorSchema(stack, ifContext, `${schemaPath}/if`, instancePath, schema.if, value)
+    ? (ErrorSchema(stack, thenContext, `${schemaPath}/then`, instancePath, thenSchema, value) &&
+      context.Merge([ifContext, thenContext])) ||
+      context.AddError('if', schemaPath, instancePath, { failingKeyword: 'then' })
+    : ErrorSchema(stack, elseContext, `${schemaPath}/else`, instancePath, elseSchema, value)
+      ? context.Merge([elseContext])
+      : context.AddErrors(elseContext.GetErrors()) ||
+        context.AddError('if', schemaPath, instancePath, { failingKeyword: 'else' })
 } 

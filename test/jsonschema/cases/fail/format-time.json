@@ -22,6 +22,7 @@
     "tags": [
       "format-assertion"
     ],
+    "comment": "Draft-3 defines time as hh:mm:ss: https://json-schema.org/draft-03/draft-zyp-json-schema-03.pdf#page=13 (section 5.23)",
     "schema": {
       "format": "time"
     },
@@ -29,6 +30,16 @@
       {
         "description": "a valid time string",
         "data": "08:30:06",
+        "valid": true
+      },
+      {
+        "description": "midnight with padded components",
+        "data": "00:00:00",
+        "valid": true
+      },
+      {
+        "description": "last second of the day with padded components",
+        "data": "23:59:59",
         "valid": true
       }
     ]
