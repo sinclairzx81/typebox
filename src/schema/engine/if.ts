@@ -95,8 +95,7 @@ export function ErrorIf(stack: Stack.XStack, context: ErrorContext, schemaPath: 
   const ifContext = new ErrorContext()
   const thenContext = new ErrorContext()
   const elseContext = new ErrorContext()
-  const isIf = ErrorSchema(stack, ifContext, `${schemaPath}/if`, instancePath, schema.if, value)
-  return isIf
+  return ErrorSchema(stack, ifContext, `${schemaPath}/if`, instancePath, schema.if, value)
     ? (ErrorSchema(stack, thenContext, `${schemaPath}/then`, instancePath, thenSchema, value) &&
       context.Merge([ifContext, thenContext])) ||
       context.AddError('if', schemaPath, instancePath, { failingKeyword: 'then' })
