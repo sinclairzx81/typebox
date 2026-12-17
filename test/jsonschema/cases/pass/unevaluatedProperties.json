@@ -721,6 +721,72 @@
     ]
   },
   {
+    "description": "unevaluatedProperties with $ref and if/then, then not taken",
+    "comment": "The annotations of a then that isn't applied are dropped, but the annotations from $ref are kept",
+    "compatibility": "2019",
+    "schema": {
+      "type": "object",
+      "$ref": "#/$defs/base",
+      "properties": {
+        "kind": {
+          "enum": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "a"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "size": {
+            "type": "number"
+          }
+        }
+      },
+      "unevaluatedProperties": false,
+      "$defs": {
+        "base": {
+          "properties": {
+            "size": true
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "when if is true, size is evaluated by $ref and then",
+        "data": {
+          "kind": "a",
+          "size": 1
+        },
+        "valid": true
+      },
+      {
+        "description": "when if is false, size is still evaluated by $ref",
+        "data": {
+          "kind": "b",
+          "size": 1
+        },
+        "valid": true
+      },
+      {
+        "description": "when if is false and has unevaluated properties",
+        "data": {
+          "kind": "b",
+          "size": 1,
+          "extra": true
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
     "description": "unevaluatedProperties with dependentSchemas",
     "compatibility": "2019",
     "schema": {

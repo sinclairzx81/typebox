@@ -245,7 +245,7 @@ export function BuildSchema(stack: Stack.XStack, context: BuildContext, schema: 
   if (Schema.IsAnyOf(schema)) conditions.push(BuildAnyOf(current, context, schema, value))
   if (Schema.IsOneOf(schema)) conditions.push(BuildOneOf(current, context, schema, value))
   if (Schema.IsUnevaluatedItems(schema)) conditions.push(E.Or(E.Not(E.IsArray(value)), BuildUnevaluatedItems(current, context, schema, value)))
-  if (Schema.IsUnevaluatedProperties(schema)) conditions.push(E.Or(E.Not(E.IsObject(value)), BuildUnevaluatedProperties(current, context, schema, value)))
+  if (Schema.IsUnevaluatedProperties(schema)) conditions.push(E.Or(E.Not(E.IsObjectNotArray(value)), BuildUnevaluatedProperties(current, context, schema, value)))
   if (Schema.IsRefine(schema)) conditions.push(BuildRefine(current, context, schema, value))
   const result = E.ReduceAnd(conditions)
   return result
@@ -307,7 +307,7 @@ export function CheckSchema(stack: Stack.XStack, context: CheckContext, schema: 
     (!Schema.IsAnyOf(schema) || CheckAnyOf(current, context, schema, value)) &&
     (!Schema.IsOneOf(schema) || CheckOneOf(current, context, schema, value)) &&
     (!Schema.IsUnevaluatedItems(schema) || (!G.IsArray(value) || CheckUnevaluatedItems(current, context, schema, value))) &&
-    (!Schema.IsUnevaluatedProperties(schema) || (!G.IsObject(value) || CheckUnevaluatedProperties(current, context, schema, value))) &&
+    (!Schema.IsUnevaluatedProperties(schema) || (!G.IsObjectNotArray(value) || CheckUnevaluatedProperties(current, context, schema, value))) &&
     (!Schema.IsRefine(schema) || CheckRefine(current, context, schema, value))
   )
   return result
@@ -375,7 +375,7 @@ export function ErrorSchema(stack: Stack.XStack, context: ErrorContext, schemaPa
       +(!Schema.IsAnyOf(schema) || ErrorAnyOf(current, context, schemaPath, instancePath, schema, value)) &
       +(!Schema.IsOneOf(schema) || ErrorOneOf(current, context, schemaPath, instancePath, schema, value)) &
       +(!Schema.IsUnevaluatedItems(schema) || (!G.IsArray(value) || ErrorUnevaluatedItems(current, context, schemaPath, instancePath, schema, value))) &
-      +(!Schema.IsUnevaluatedProperties(schema) || (!G.IsObject(value) || ErrorUnevaluatedProperties(current, context, schemaPath, instancePath, schema, value)))
+      +(!Schema.IsUnevaluatedProperties(schema) || (!G.IsObjectNotArray(value) || ErrorUnevaluatedProperties(current, context, schemaPath, instancePath, schema, value)))
     ) &&
     (!Schema.IsRefine(schema) || ErrorRefine(current, context, schemaPath, instancePath, schema, value))
   )

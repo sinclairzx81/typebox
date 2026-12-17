@@ -202,3 +202,19 @@ Test('Should Coverage 18', () => {
   Assert.IsFalse(Schema.Check(schema, 1))
   Assert.IsFalse(Schema.Errors(schema, 1)[0])
 })
+// ------------------------------------------------------------------
+// Coverage: Conditional If without Then (Fast Path)
+// ------------------------------------------------------------------
+Test('Should Coverage 19', () => {
+  const schema = { if: { const: 1 }, else: { const: 2 } }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.Check(1))
+  Assert.IsTrue(Schema.Check(schema, 1))
+  Assert.IsTrue(Schema.Errors(schema, 1)[0])
+  Assert.IsTrue(validator.Check(2))
+  Assert.IsTrue(Schema.Check(schema, 2))
+  Assert.IsTrue(Schema.Errors(schema, 2)[0])
+  Assert.IsFalse(validator.Check(3))
+  Assert.IsFalse(Schema.Check(schema, 3))
+  Assert.IsFalse(Schema.Errors(schema, 3)[0])
+})

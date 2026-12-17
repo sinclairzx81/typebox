@@ -44,10 +44,36 @@
     "tags": [
       "format-assertion"
     ],
+    "comment": "Draft-3 defines time as hh:mm:ss: https://json-schema.org/draft-03/draft-zyp-json-schema-03.pdf#page=13 (section 5.23)",
     "schema": {
       "format": "time"
     },
     "tests": [
+      {
+        "description": "an hour without leading zero is invalid",
+        "data": "1:02:03",
+        "valid": false
+      },
+      {
+        "description": "a minute without leading zero is invalid",
+        "data": "01:2:03",
+        "valid": false
+      },
+      {
+        "description": "a second without leading zero is invalid",
+        "data": "01:02:3",
+        "valid": false
+      },
+      {
+        "description": "all components without leading zeroes are invalid",
+        "data": "1:2:3",
+        "valid": false
+      },
+      {
+        "description": "a non-ASCII decimal digit is invalid",
+        "data": "01:0٢:03",
+        "valid": false
+      },
       {
         "description": "an invalid time string",
         "data": "8:30 AM",
