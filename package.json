@@ -99,7 +99,7 @@
     "react-dom": "19.1.1",
     "react-router-dom": "7.18.4",
     "three": "0.180.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "allowScripts": {
     "deno@2.9.6": true,

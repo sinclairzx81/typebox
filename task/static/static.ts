@@ -1,6 +1,6 @@
 // deno-fmt-ignore-file
 
-import { API } from 'typescript/unstable/sync'
+import { API } from 'typescript/sync'
 import * as Proc from 'node:child_process'
 import * as Path from 'node:path'
 import * as Fsp from 'node:fs/promises'
@@ -141,12 +141,12 @@ function Completion(source: string, config: string): CompletionResult[] {
     const api = new API({ cwd: Root })
     try {
       const startLoad = performance.now()
-      const snapshot = api.updateSnapshot({ openProjects: [config] })
-      const project = snapshot.getProject(config)
+      const snapshot = api.createSnapshot({ openProjects: [config] })
+      const project = snapshot.getConfiguredProject(config)
       if (project === undefined) throw new Error(`Unable to open inference project: ${config}`)
       const loadDuration = performance.now() - startLoad
       const options = request.triggerCharacter === undefined ? undefined : { triggerCharacter: request.triggerCharacter }
-      const query = () => project.checker.getCompletionsAtPosition(source, request.position, options)
+      const query = () => project.languageService.getCompletionsAtPosition(source, request.position, options)
       const cold = ProbeCompletion(query)
       const warm = ProbeCompletion(query)
       return {

@@ -21,7 +21,7 @@ const Version = '1.4.10'
 // ------------------------------------------------------------------
 const BuildTo = (target: string): Promise<void> => Build.build('src', {
   target,
-  compiler: '7.0.2',
+  compiler: '7.1.2',
   additional: ['license', 'readme.md'],
   packageJson: {
     name: 'typebox',
@@ -146,7 +146,7 @@ Task.run('range', async () => {
     '5.6.3', '5.7.2', '5.7.3', '5.9.2', '5.9.3'
   ])
   await Range.modern(['6.0.2', '6.0.3'])
-  await Range.modern(['7.0.2', 'next', 'latest'])
+  await Range.modern(['7.0.2', '7.1.2', 'next', 'latest'])
 })
 
 await Task.execute()
