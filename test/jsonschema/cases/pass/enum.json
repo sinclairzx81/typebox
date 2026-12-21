@@ -379,6 +379,16 @@
         "description": "float zero is valid",
         "data": 0,
         "valid": true
+      },
+      {
+        "description": "negative integer zero is valid",
+        "data": 0,
+        "valid": true
+      },
+      {
+        "description": "negative float zero is valid",
+        "data": 0,
+        "valid": true
       }
     ]
   },

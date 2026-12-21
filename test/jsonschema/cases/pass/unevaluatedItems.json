@@ -92,6 +92,24 @@
     ]
   },
   {
+    "description": "unevaluatedItems with boolean true items",
+    "compatibility": "2019",
+    "schema": {
+      "items": true,
+      "unevaluatedItems": false
+    },
+    "tests": [
+      {
+        "description": "all items are evaluated",
+        "data": [
+          1,
+          2
+        ],
+        "valid": true
+      }
+    ]
+  },
+  {
     "description": "unevaluatedItems with tuple (prefixItems)",
     "compatibility": "2020",
     "schema": {
@@ -1029,6 +1047,68 @@
     ]
   },
   {
+    "description": "unevaluatedItems with nested unevaluatedItems in then",
+    "comment": "then's annotations only count when if matches",
+    "compatibility": "2019",
+    "schema": {
+      "if": {
+        "minItems": 2
+      },
+      "then": {
+        "unevaluatedItems": true
+      },
+      "unevaluatedItems": false
+    },
+    "tests": [
+      {
+        "description": "when if matches, then evaluates every item",
+        "data": [
+          1,
+          2
+        ],
+        "valid": true
+      },
+      {
+        "description": "when if doesn't match, the items are unevaluated",
+        "data": [
+          1
+        ],
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "unevaluatedItems with nested unevaluatedItems in else",
+    "comment": "else's annotations only count when if doesn't match",
+    "compatibility": "2019",
+    "schema": {
+      "if": {
+        "minItems": 2
+      },
+      "else": {
+        "unevaluatedItems": true
+      },
+      "unevaluatedItems": false
+    },
+    "tests": [
+      {
+        "description": "when if doesn't match, else evaluates every item",
+        "data": [
+          1
+        ],
+        "valid": true
+      },
+      {
+        "description": "when if matches, the items are unevaluated",
+        "data": [
+          1,
+          2
+        ],
+        "valid": false
+      }
+    ]
+  },
+  {
     "description": "unevaluatedItems with boolean schemas",
     "compatibility": "2019",
     "schema": {
@@ -1939,6 +2019,117 @@
           [
             "foo",
             "bar"
+          ],
+          "bar"
+        ],
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "Evaluated items collection needs to consider instance location with items (prefixItems)",
+    "compatibility": "2020",
+    "schema": {
+      "prefixItems": [
+        {
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "unevaluatedItems": false
+    },
+    "tests": [
+      {
+        "description": "with only the nested evaluated item",
+        "data": [
+          [
+            "foo",
+            "bar"
+          ]
+        ],
+        "valid": true
+      },
+      {
+        "description": "with an unevaluated item that exists at another location",
+        "data": [
+          [
+            "foo",
+            "bar"
+          ],
+          "bar"
+        ],
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "Evaluated items collection needs to consider instance location with items",
+    "compatibility": "=2019",
+    "schema": {
+      "items": [
+        {
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "unevaluatedItems": false
+    },
+    "tests": [
+      {
+        "description": "with only the nested evaluated item",
+        "data": [
+          [
+            "foo",
+            "bar"
+          ]
+        ],
+        "valid": true
+      },
+      {
+        "description": "with an unevaluated item that exists at another location",
+        "data": [
+          [
+            "foo",
+            "bar"
+          ],
+          "bar"
+        ],
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "Evaluated items collection needs to consider instance location with contains",
+    "compatibility": "2020",
+    "schema": {
+      "prefixItems": [
+        {
+          "contains": {
+            "type": "string"
+          }
+        }
+      ],
+      "unevaluatedItems": false
+    },
+    "tests": [
+      {
+        "description": "with only the nested evaluated item",
+        "data": [
+          [
+            1,
+            "foo"
+          ]
+        ],
+        "valid": true
+      },
+      {
+        "description": "with an unevaluated item that exists at another location",
+        "data": [
+          [
+            1,
+            "foo"
           ],
           "bar"
         ],

@@ -39,6 +39,23 @@
     ]
   },
   {
+    "description": "ip-address format annotation",
+    "compatibility": "<=3",
+    "tags": [
+      "format-annotation"
+    ],
+    "schema": {
+      "format": "ip-address"
+    },
+    "tests": [
+      {
+        "description": "invalid ip-address string is only an annotation by default",
+        "data": "127.0.0.0.1",
+        "valid": true
+      }
+    ]
+  },
+  {
     "description": "validation of IP addresses",
     "compatibility": "<=3",
     "tags": [

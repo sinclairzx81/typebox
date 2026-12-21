@@ -1,22 +1,5 @@
 [
   {
-    "description": "ipv4 format annotation",
-    "compatibility": "<=3",
-    "tags": [
-      "format-annotation"
-    ],
-    "schema": {
-      "format": "ipv4"
-    },
-    "tests": [
-      {
-        "description": "invalid ipv4 string is only an annotation by default",
-        "data": "127.0.0.0.1",
-        "valid": true
-      }
-    ]
-  },
-  {
     "description": "validation of IP addresses",
     "compatibility": "<=3",
     "tags": [

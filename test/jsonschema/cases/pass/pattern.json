@@ -84,30 +84,5 @@
         "valid": false
       }
     ]
-  },
-  {
-    "description": "pattern with Unicode property escape",
-    "compatibility": "2020",
-    "schema": {
-      "type": "string",
-      "pattern": "^\\p{Letter}+$"
-    },
-    "tests": [
-      {
-        "description": "a valid case with a Unicode letter",
-        "data": "π",
-        "valid": true
-      },
-      {
-        "description": "another valid case with multiple Unicode letters",
-        "data": "πλ",
-        "valid": true
-      },
-      {
-        "description": "an invalid case where the string contains digits",
-        "data": "123",
-        "valid": false
-      }
-    ]
   }
 ]

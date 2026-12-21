@@ -180,7 +180,7 @@ function FromNull(_value: null): void {
 // ------------------------------------------------------------------
 function FromNumber(value: number): void {
   FNV1A64_OP(ByteMarker.Number)
-  F64In.setFloat64(0, value, true /* little-endian */)
+  F64In.setFloat64(0, value + 0 /* -0 to 0 */, true /* little-endian */)
   for (const byte of F64Out) {
     FNV1A64_OP(byte)
   }

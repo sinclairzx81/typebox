@@ -205,5 +205,23 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "propertyNames with an empty string property name",
+    "compatibility": "6",
+    "schema": {
+      "propertyNames": {
+        "minLength": 1
+      }
+    },
+    "tests": [
+      {
+        "description": "empty name is invalid",
+        "data": {
+          "": 1
+        },
+        "valid": false
+      }
+    ]
   }
 ]

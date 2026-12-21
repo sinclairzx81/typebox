@@ -182,6 +182,12 @@
         "valid": true
       },
       {
+        "description": "a valid A-label with a mixed-case ACE prefix",
+        "comment": "https://www.rfc-editor.org/rfc/rfc5891#section-5.3 interprets the \"xn--\" prefix case-insensitively",
+        "data": "Xn--bcher-kva.example",
+        "valid": true
+      },
+      {
         "description": "contains illegal char U+302E Hangul single dot tone mark",
         "data": "xn--07jt112bpxg.xn--9t4b11yi5a",
         "valid": false

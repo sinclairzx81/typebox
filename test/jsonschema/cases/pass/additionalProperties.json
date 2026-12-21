@@ -334,5 +334,52 @@
         "valid": false
       }
     ]
+  },
+  {
+    "description": "empty string property name declared in properties",
+    "schema": {
+      "properties": {
+        "": {}
+      },
+      "additionalProperties": false
+    },
+    "tests": [
+      {
+        "description": "empty name is not additional",
+        "data": {
+          "": 1
+        },
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "empty string property name as an additional property",
+    "schema": {
+      "properties": {
+        "foo": {}
+      },
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "tests": [
+      {
+        "description": "empty name valid against additionalProperties",
+        "data": {
+          "foo": "bar",
+          "": 1
+        },
+        "valid": true
+      },
+      {
+        "description": "empty name invalid against additionalProperties",
+        "data": {
+          "foo": "bar",
+          "": "baz"
+        },
+        "valid": false
+      }
+    ]
   }
 ]

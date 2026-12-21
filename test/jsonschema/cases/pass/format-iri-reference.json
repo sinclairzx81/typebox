@@ -104,6 +104,11 @@
         "valid": true
       },
       {
+        "description": "a private-use character (U+F0000) in a fragment is invalid",
+        "data": "#q=󰀀",
+        "valid": false
+      },
+      {
         "description": "a trailing newline after a valid IRI Reference is invalid",
         "data": "/âππ\n",
         "valid": false

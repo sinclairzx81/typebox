@@ -264,5 +264,40 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "patternProperties with an empty pattern",
+    "compatibility": "3",
+    "schema": {
+      "patternProperties": {
+        "": {
+          "type": "integer"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "all values valid",
+        "data": {
+          "foo": 1,
+          "": 2
+        },
+        "valid": true
+      },
+      {
+        "description": "empty pattern matches a non-empty name",
+        "data": {
+          "foo": "bar"
+        },
+        "valid": false
+      },
+      {
+        "description": "empty pattern matches an empty name",
+        "data": {
+          "": "foo"
+        },
+        "valid": false
+      }
+    ]
   }
 ]
