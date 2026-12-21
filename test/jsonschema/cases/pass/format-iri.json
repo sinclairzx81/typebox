@@ -149,6 +149,11 @@
         "valid": true
       },
       {
+        "description": "a private-use character (U+F0000) in a fragment is invalid",
+        "data": "http://ƒøø.ßår/#q=󰀀",
+        "valid": false
+      },
+      {
         "description": "non-ASCII character in scheme is invalid",
         "comment": "RFC 3987, Section 2.2: scheme is ASCII-only, unlike the rest of an IRI.",
         "data": "htτp://example.com",

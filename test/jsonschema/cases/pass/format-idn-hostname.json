@@ -383,6 +383,12 @@
         "valid": true
       },
       {
+        "description": "a valid A-label with a mixed-case ACE prefix",
+        "comment": "https://www.rfc-editor.org/rfc/rfc5891#section-5.3 interprets the \"xn--\" prefix case-insensitively",
+        "data": "Xn--bcher-kva.example",
+        "valid": true
+      },
+      {
         "description": "the two Arabic-Indic digit blocks may appear in different labels",
         "comment": "https://www.rfc-editor.org/rfc/rfc5892#appendix-A.8 scopes the rule to \"this label\", so one block per label is valid",
         "data": "ب٠.ب۰",

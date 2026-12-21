@@ -326,6 +326,53 @@
     ]
   },
   {
+    "description": "contains evaluates nested arrays independently",
+    "compatibility": "6",
+    "schema": {
+      "items": {
+        "contains": {
+          "type": "number"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "matching array followed by an empty array",
+        "data": [
+          [
+            1
+          ],
+          []
+        ],
+        "valid": false
+      },
+      {
+        "description": "both arrays contain a matching item",
+        "data": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "valid": true
+      },
+      {
+        "description": "second array contains no matching item",
+        "data": [
+          [
+            1
+          ],
+          [
+            "x"
+          ]
+        ],
+        "valid": false
+      }
+    ]
+  },
+  {
     "description": "contains with false if subschema",
     "compatibility": "7",
     "schema": {

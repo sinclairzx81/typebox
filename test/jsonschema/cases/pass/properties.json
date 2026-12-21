@@ -328,5 +328,31 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "properties with an empty string property name",
+    "schema": {
+      "properties": {
+        "": {
+          "type": "integer"
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "empty name with a valid value",
+        "data": {
+          "": 1
+        },
+        "valid": true
+      },
+      {
+        "description": "empty name with an invalid value",
+        "data": {
+          "": "foo"
+        },
+        "valid": false
+      }
+    ]
   }
 ]

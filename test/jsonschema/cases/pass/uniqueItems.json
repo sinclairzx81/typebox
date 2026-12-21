@@ -40,6 +40,34 @@
         "valid": false
       },
       {
+        "description": "zero and negative zero are not unique",
+        "data": [
+          0,
+          0
+        ],
+        "valid": false
+      },
+      {
+        "description": "zero and negative integer zero are not unique",
+        "data": [
+          0,
+          0
+        ],
+        "valid": false
+      },
+      {
+        "description": "zero and negative zero in objects are not unique",
+        "data": [
+          {
+            "a": 0
+          },
+          {
+            "a": 0
+          }
+        ],
+        "valid": false
+      },
+      {
         "description": "false is not equal to zero",
         "data": [
           0,
@@ -329,6 +357,14 @@
           }
         ],
         "valid": true
+      },
+      {
+        "description": "ignores objects with repeated property values",
+        "data": {
+          "a": "x",
+          "b": "x"
+        },
+        "valid": true
       }
     ]
   },
@@ -360,6 +396,34 @@
           1,
           1,
           1
+        ],
+        "valid": true
+      },
+      {
+        "description": "zero and negative zero are not unique",
+        "data": [
+          0,
+          0
+        ],
+        "valid": true
+      },
+      {
+        "description": "zero and negative integer zero are not unique",
+        "data": [
+          0,
+          0
+        ],
+        "valid": true
+      },
+      {
+        "description": "zero and negative zero in objects are not unique",
+        "data": [
+          {
+            "a": 0
+          },
+          {
+            "a": 0
+          }
         ],
         "valid": true
       },
@@ -491,6 +555,43 @@
           null,
           {},
           1
+        ],
+        "valid": true
+      }
+    ]
+  },
+  {
+    "description": "uniqueItems with strings that are JavaScript object property names",
+    "comment": "Ensure JS implementations don't track the items they've seen in a plain object, where __proto__ can't be stored as a key.",
+    "schema": {
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "tests": [
+      {
+        "description": "repeated __proto__ is invalid",
+        "data": [
+          "__proto__",
+          "__proto__"
+        ],
+        "valid": false
+      },
+      {
+        "description": "repeated toString is invalid",
+        "data": [
+          "toString",
+          "toString"
+        ],
+        "valid": false
+      },
+      {
+        "description": "distinct property names are valid",
+        "data": [
+          "__proto__",
+          "toString",
+          "constructor"
         ],
         "valid": true
       }

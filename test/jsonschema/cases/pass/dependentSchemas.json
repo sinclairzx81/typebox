@@ -439,5 +439,71 @@
         "valid": true
       }
     ]
+  },
+  {
+    "description": "dependentSchemas with an empty string property name",
+    "compatibility": "2019",
+    "schema": {
+      "dependentSchemas": {
+        "": {
+          "properties": {
+            "foo": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "empty name with a valid dependent schema",
+        "data": {
+          "": 1,
+          "foo": 2
+        },
+        "valid": true
+      },
+      {
+        "description": "empty name with an invalid dependent schema",
+        "data": {
+          "": 1,
+          "foo": "bar"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "description": "dependentSchemas with an empty string property name (dependencies)",
+    "compatibility": "3,<=7",
+    "schema": {
+      "dependencies": {
+        "": {
+          "properties": {
+            "foo": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "empty name with a valid dependent schema",
+        "data": {
+          "": 1,
+          "foo": 2
+        },
+        "valid": true
+      },
+      {
+        "description": "empty name with an invalid dependent schema",
+        "data": {
+          "": 1,
+          "foo": "bar"
+        },
+        "valid": false
+      }
+    ]
   }
 ]

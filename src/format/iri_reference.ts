@@ -29,6 +29,7 @@ THE SOFTWARE.
 // deno-lint-ignore-file no-control-regex
 
 const InvalidIriReferenceChars = /[\x00-\x20\x7f"<>\^`{|}\\]|%(?![0-9a-fA-F]{2})/
+const InvalidPrivateUse = /(?:^[^?#]*|#[\s\S]*)[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u
 const MalformedScheme = /^(?:[a-z][a-z\d+\-.]*\/\/|(?!(?:[a-z][a-z\d+\-.]*:))[^/?#]*:)/i
 const MultipleAuthorityAtSigns = /^(?:[a-z][a-z\d+\-.]*:)?\/\/[^/?#@]*@[^/?#@]*@/i
 const BracketedPath = /^(?:[a-z][a-z\d+\-.]*:\/\/[^/?#]*\/|\/\/[^/?#]*\/|[a-z][a-z\d+\-.]*:(?!\/\/)|(?![a-z][a-z\d+\-.]*:|\/\/))[^?#]*[\[\]]/i
@@ -40,6 +41,7 @@ const BracketedPath = /^(?:[a-z][a-z\d+\-.]*:\/\/[^/?#]*\/|\/\/[^/?#]*\/|[a-z][a
 export function IsIriReference(value: string): boolean {
   return (
     !InvalidIriReferenceChars.test(value) &&
+    !InvalidPrivateUse.test(value) &&
     !MalformedScheme.test(value) &&
     !MultipleAuthorityAtSigns.test(value) &&
     !BracketedPath.test(value) &&
