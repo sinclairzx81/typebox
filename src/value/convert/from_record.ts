@@ -28,29 +28,32 @@ THE SOFTWARE.
 
 // deno-fmt-ignore-file
 
-import type { TSchema, TRecord, TProperties } from '../../type/index.ts'
+import type { TRecord, TProperties } from '../../type/index.ts'
 import { Guard } from '../../guard/index.ts'
 import { FromType } from './from_type.ts'
-import { FromAdditionalProperties } from './from_additional.ts'
 
 function FromPatternProperties(context: TProperties, type: TRecord, value: Record<PropertyKey, unknown>): unknown {
-  const entries = Guard.EntriesRegExp(type.patternProperties) as [RegExp, TSchema][]
-  const keys = Guard.Keys(value)
-  for(const [regexp, schema] of entries) {
-    for(const key of keys) {
-      if(regexp.test(key)) {
-        value[key] = FromType(context, schema, value[key])
+  const entries = Guard.Entries(type.patternProperties), valueKeys = Guard.Keys(value)
+  const matched = new Set<string>()
+  for (const [pattern, schema] of entries) {
+    const regexp = new RegExp(pattern, 'u')
+    for (const valueKey of valueKeys) {
+      if (Guard.IsUnsafePropertyKey(valueKey)) continue
+      if (regexp.test(valueKey)) {
+        matched.add(valueKey)
+        value[valueKey] = FromType(context, schema, value[valueKey])
       }
     }
   }
-  return (
-    Guard.HasPropertyKey(type, 'additionalProperties') && Guard.IsObject(type.additionalProperties)
-      ? FromAdditionalProperties(context, entries, type.additionalProperties, value)
-      : value
-  )
+  if (Guard.HasPropertyKey(type, 'additionalProperties') && Guard.IsObjectNotArray(type.additionalProperties)) {
+    for (const valueKey of valueKeys) {
+      if (Guard.IsUnsafePropertyKey(valueKey)) continue
+      if (matched.has(valueKey)) continue
+      value[valueKey] = FromType(context, type.additionalProperties, value[valueKey])
+    }
+  }
+  return value
 }
 export function FromRecord(context: TProperties, type: TRecord, value: unknown): unknown {
-  return Guard.IsObjectNotArray(value) 
-    ? FromPatternProperties(context, type, value) 
-    : value
+  return Guard.IsObjectNotArray(value) ? FromPatternProperties(context, type, value) : value
 }

@@ -206,7 +206,10 @@ export function IsUnsafePropertyKey(key: PropertyKey): boolean {
 export function HasPropertyKey<Key extends PropertyKey>(value: object, key: Key): value is { [_ in Key]: unknown } {
   return IsUnsafePropertyKey(key) ? Object.prototype.hasOwnProperty.call(value, key) : key in value
 }
-/** Returns object entries as `[RegExp, Value][]` */
+/**
+ * Returns object entries as `[RegExp, Value][]` 
+ * @deprecated Use Guard.Entries(...) and map keys with new RegExp(key).
+ */
 export function EntriesRegExp<Value extends unknown = unknown>(value: Record<PropertyKey, Value>): [RegExp, Value][] {
   return Keys(value).map((key) => [new RegExp(`^${key}$`), value[key]]) as [RegExp, Value][]
 }
