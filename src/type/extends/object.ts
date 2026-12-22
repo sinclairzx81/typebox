@@ -39,7 +39,7 @@ import { type TOptional, IsOptional } from '../types/_optional.ts'
 import { type TInfer, IsInfer } from '../types/infer.ts'
 import { type TNever, IsNever } from '../types/never.ts'
 import { type TObject, IsObject, Object } from '../types/object.ts'
-import { type TRecord, IsRecord, RecordPattern, RecordValue } from '../types/record.ts'
+import { type TRecord, type TIntegerKey, type TNumberKey, IsRecord, RecordPattern, RecordValue, IntegerKey, NumberKey } from '../types/record.ts'
 import { type TUnion, Union, IsUnion } from '../types/union.ts'
 
 import { type TExtendsLeft, ExtendsLeft } from './extends_left.ts'
@@ -308,16 +308,42 @@ function ExtendsRecordComparer<Properties extends TProperties, Keys extends (key
     () => Result.ExtendsTrue(result)) as never
 }
 // ----------------------------------------------------------------------------
+// RecordKeys
+//
+// A Record with a numeric key only applies to the properties whose keys are
+// numeric, so the other properties are not compared with its value type.
+//
+//  { x: string } extends Record<number, number> ? true : false   // true
+//
+// ----------------------------------------------------------------------------
+type TIsRecordKey<Pattern extends string, Key extends PropertyKey> = (
+  Pattern extends TIntegerKey ? (Key extends `${bigint}` | number ? true : false) :
+  Pattern extends TNumberKey ? (Key extends `${number}` | number ? true : false) :
+  true
+)
+type TRecordKeys<Pattern extends string, Keys extends PropertyKey[], Result extends PropertyKey[] = []> = (
+  Keys extends [infer Left extends PropertyKey, ...infer Right extends PropertyKey[]]
+    ? TIsRecordKey<Pattern, Left> extends true
+      ? TRecordKeys<Pattern, Right, [...Result, Left]>
+      : TRecordKeys<Pattern, Right, Result>
+    : Result
+)
+function RecordKeys<Pattern extends string, Keys extends string[]>(pattern: Pattern, keys: [...Keys]): TRecordKeys<Pattern, Keys> {
+  if (!(Guard.IsEqual(pattern, IntegerKey) || Guard.IsEqual(pattern, NumberKey))) return keys as never
+  const regexp = new RegExp(pattern)
+  return keys.filter(key => regexp.test(key)) as never
+}
+// ----------------------------------------------------------------------------
 // ExtendsObjectToRecord
 // ----------------------------------------------------------------------------
-type TExtendsObjectToRecord<Inferred extends TProperties, Properties extends TProperties, _Pattern extends string, Value extends TSchema,
-  Keys extends (keyof Properties)[] = TUnionToTuple<keyof Properties>,
-  Result extends  Result.TResult = TExtendsRecordComparer<Properties, Keys, Value, Inferred>
+type TExtendsObjectToRecord<Inferred extends TProperties, Properties extends TProperties, Pattern extends string, Value extends TSchema,
+  Keys extends PropertyKey[] = TRecordKeys<Pattern, TUnionToTuple<keyof Properties>>,
+  Result extends  Result.TResult = TExtendsRecordComparer<Properties, Extract<Keys, (keyof Properties)[]>, Value, Inferred>
 > = Result
 function ExtendsObjectToRecord<Inferred extends TProperties, Properties extends TProperties, Pattern extends string, Value extends TSchema>
-  (inferred: Inferred, properties: Properties, _pattern: Pattern, value: Value):
+  (inferred: Inferred, properties: Properties, pattern: Pattern, value: Value):
     TExtendsObjectToRecord<Inferred, Properties, Pattern, Value> {
-  const keys = Guard.Keys(properties)
+  const keys = RecordKeys(pattern, Guard.Keys(properties))
   const result = ExtendsRecordComparer(properties, keys, value, inferred)
   return result as never
 }
