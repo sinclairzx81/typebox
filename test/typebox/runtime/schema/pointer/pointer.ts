@@ -83,8 +83,12 @@ Test('Should Indices 20', () => {
   const R = [...Schema.Pointer.Fragments('/x/a~1b///')]
   Assert.IsEqual(R, ['x', 'a/b', '', '', ''])
 })
+// ------------------------------------------------------------------
+// RFC 6901 section 4: '~1' is decoded before '~0', so '~01' is '~1', not '/'
+//
+// Ref: https://github.com/sinclairzx81/typebox/pull/1749
+// ------------------------------------------------------------------
 Test('Should Indices 21', () => {
-  // RFC 6901 section 4: '~1' is decoded before '~0', so '~01' is '~1', not '/'
   const R = [...Schema.Pointer.Fragments('/x/~01')]
   Assert.IsEqual(R, ['x', '~1'])
 })

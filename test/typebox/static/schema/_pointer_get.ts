@@ -108,12 +108,14 @@ Assert.IsExtendsMutual<
   12345
 >(true)
 // ------------------------------------------------------------------
-// Escape Order: RFC 6901 section 4 decodes '~1' before '~0', so '~01' is '~1', not '/'
+// RFC 6901 section 4: '~1' is decoded before '~0', so '~01' is '~1', not '/'
+//
+// Ref: https://github.com/sinclairzx81/typebox/pull/1749
 // ------------------------------------------------------------------
 Assert.IsExtendsMutual<
   Pointer.XPointerGet<{
     x: {
-      '~1': 12345,
+      '~1': 12345
       '/': 'slash'
     }
   }, '/x/~01'>,
