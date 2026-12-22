@@ -53,21 +53,6 @@ Test('Should hash array', () => {
   const B = Hashing.Hash([0, 2, 2, 3])
   Assert.NotEqual(A, B)
 })
-Test('Should hash array 2', () => {
-  const A = Hashing.Hash([[1], 2])
-  const B = Hashing.Hash([[1, 2]])
-  Assert.NotEqual(A, B)
-})
-Test('Should hash array 3', () => {
-  const A = Hashing.Hash(['a', 'b'])
-  const B = Hashing.Hash(['a\nb'])
-  Assert.NotEqual(A, B)
-})
-Test('Should hash array 4', () => {
-  const A = Hashing.Hash([new Uint8Array([1]), new Uint8Array([2])])
-  Assert.NotEqual(A, Hashing.Hash([new Uint8Array([1, 0x0C, 2])]))
-  Assert.NotEqual(A, Hashing.Hash([new Uint8Array([1, 0xFF, 0x0C, 2])]))
-})
 Test('Should hash object 1', () => {
   Assert.IsEqual('string', typeof Hashing.Hash({ x: 1, y: 2 }))
   const A = Hashing.Hash({ x: 1, y: 2 })
@@ -92,16 +77,6 @@ Test('Should hash object 4', () => {
 Test('Should hash object 5', () => {
   const A = Hashing.Hash({ x: 1, y: undefined })
   const B = Hashing.Hash({ x: 2, y: undefined })
-  Assert.NotEqual(A, B)
-})
-Test('Should hash object 6', () => {
-  const A = Hashing.Hash({ x: { y: 1 }, z: 2 })
-  const B = Hashing.Hash({ x: { y: 1, z: 2 } })
-  Assert.NotEqual(A, B)
-})
-Test('Should hash object 7', () => {
-  const A = Hashing.Hash({ x: 'y\u0006' })
-  const B = Hashing.Hash({ 'x\ny': null })
   Assert.NotEqual(A, B)
 })
 Test('Should hash Date', () => {
@@ -423,4 +398,34 @@ Test('Should hash code string', () => {
 })
 Test('Should hash code object', () => {
   Assert.IsEqual(Hashing.HashCode({ x: 1 }), 0xfbffe3d4cb818c9fn)
+})
+// ------------------------------------------------------------------
+// Hashing Terminator
+//
+// Ref: https://github.com/sinclairzx81/typebox/pull/1744
+// ------------------------------------------------------------------
+Test('Should hash terminator 1', () => {
+  const A = Hashing.Hash([[1], 2])
+  const B = Hashing.Hash([[1, 2]])
+  Assert.NotEqual(A, B)
+})
+Test('Should hash terminator 2', () => {
+  const A = Hashing.Hash(['a', 'b'])
+  const B = Hashing.Hash(['a\nb'])
+  Assert.NotEqual(A, B)
+})
+Test('Should hash terminator 3', () => {
+  const A = Hashing.Hash([new Uint8Array([1]), new Uint8Array([2])])
+  Assert.NotEqual(A, Hashing.Hash([new Uint8Array([1, 0x0C, 2])]))
+  Assert.NotEqual(A, Hashing.Hash([new Uint8Array([1, 0xFF, 0x0C, 2])]))
+})
+Test('Should hash terminator 4', () => {
+  const A = Hashing.Hash({ x: { y: 1 }, z: 2 })
+  const B = Hashing.Hash({ x: { y: 1, z: 2 } })
+  Assert.NotEqual(A, B)
+})
+Test('Should hash terminator 5', () => {
+  const A = Hashing.Hash({ x: 'y\u0006' })
+  const B = Hashing.Hash({ 'x\ny': null })
+  Assert.NotEqual(A, B)
 })
