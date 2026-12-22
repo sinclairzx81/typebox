@@ -304,6 +304,7 @@ const With = Runtime.Union([
 // ------------------------------------------------------------------
 const Factor = Runtime.Tuple([
   Runtime.Ref('KeyOf'),
+  Runtime.Ref('Readonly'),
   Runtime.Ref('Base'),
   Runtime.Ref('IndexArray'),
   Runtime.Ref('Extends'),
