@@ -28,10 +28,9 @@ THE SOFTWARE.
 
 // deno-fmt-ignore-file
 
-import { type TSchema, type TObject, type TProperties } from '../../type/index.ts'
+import { type TObject, type TProperties } from '../../type/index.ts'
 import { Guard } from '../../guard/index.ts'
 import { FromType } from './from_type.ts'
-import { FromAdditionalProperties } from './from_additional.ts'
 
 import { IsOptionalUndefined } from '../shared/optional_undefined.ts'
 
@@ -39,21 +38,24 @@ import { IsOptionalUndefined } from '../shared/optional_undefined.ts'
 // FromProperties
 // ------------------------------------------------------------------
 function FromProperties(context: TProperties, type: TObject, value: Record<PropertyKey, unknown>): unknown {
-  const keys = new Set(Guard.Keys(value))
-  for(const key of Guard.Keys(type.properties)) {
-    const property = type.properties[key]
+  const valueKeys = Guard.Keys(value), propertyKeys = Guard.Keys(type.properties)
+  for (const propertyKey of propertyKeys) {
+    if (Guard.IsUnsafePropertyKey(propertyKey)) continue
+    const property = type.properties[propertyKey]
     // Ignore for non-present or optional-undefined
-    if(!keys.has(key) || IsOptionalUndefined(property, key, value)) continue
-    value[key] = FromType(context, property, value[key])
+    if (!valueKeys.includes(propertyKey) || IsOptionalUndefined(property, propertyKey, value)) continue
+    value[propertyKey] = FromType(context, property, value[propertyKey])
   }
-  return (
-    Guard.HasPropertyKey(type, 'additionalProperties') && Guard.IsObject(type.additionalProperties)
-      ? FromAdditionalProperties(context, Guard.EntriesRegExp(type.properties) as [RegExp, TSchema][], type.additionalProperties, value)
-      : value
-  )
+  if (Guard.HasPropertyKey(type, 'additionalProperties') && Guard.IsObjectNotArray(type.additionalProperties)) {
+    const known = new Set(propertyKeys)
+    for (const valueKey of valueKeys) {
+      if (Guard.IsUnsafePropertyKey(valueKey)) continue
+      if (known.has(valueKey)) continue
+      value[valueKey] = FromType(context, type.additionalProperties, value[valueKey])
+    }
+  }
+  return value
 }
 export function FromObject(context: TProperties, type: TObject, value: unknown): unknown {
-  return Guard.IsObjectNotArray(value) 
-    ? FromProperties(context, type, value) 
-    : value
+  return Guard.IsObjectNotArray(value) ? FromProperties(context, type, value) : value
 }

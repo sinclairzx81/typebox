@@ -1,4 +1,4 @@
-import { Value } from 'typebox/value'
+import { DecodeUnsafe, EncodeUnsafe, Value } from 'typebox/value'
 import { Type } from 'typebox'
 import { Assert } from 'test'
 
@@ -81,4 +81,18 @@ Test('Should Record 6', () => {
   const E = Value.Encode(Identity, { x: 1 })
   Assert.IsEqual(D, {})
   Assert.IsEqual(E, {})
+})
+// ------------------------------------------------------------------
+// Unsafe Property Key
+// ------------------------------------------------------------------
+Test('Should Record 7', () => {
+  const NumberToString = Type.Codec(Type.Number())
+    .Decode((value) => value.toString())
+    .Encode((value) => parseFloat(value))
+  const T = Type.Record(Type.String(), NumberToString)
+  const value = Object.fromEntries([['prototype', 1], ['safe', 2]])
+  const D = DecodeUnsafe({}, T, value)
+  Assert.IsEqual(D, Object.fromEntries([['prototype', 1], ['safe', '2']]))
+  const E = EncodeUnsafe({}, T, D)
+  Assert.IsEqual(E, Object.fromEntries([['prototype', 1], ['safe', 2]]))
 })

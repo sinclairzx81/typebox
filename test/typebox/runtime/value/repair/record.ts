@@ -83,3 +83,22 @@ Test('Should Repair 10', () => {
   const R = Value.Repair(T, { 0: 0, x: 1, y: 2 })
   Assert.IsEqual(R, { 0: 0, x: '1', y: '2' })
 })
+// ------------------------------------------------------------------
+// Unsafe Property Key
+// ------------------------------------------------------------------
+Test('Should Repair 11', () => {
+  const T = Type.Record(Type.String(), Type.Object({ x: Type.Number() }))
+  const value = Object.fromEntries([['__proto__', { x: null }]])
+  const result = Value.Repair(T, value)
+  Assert.IsEqual(result, {})
+  Assert.IsEqual(Object.getPrototypeOf(result) === Object.prototype, true)
+})
+Test('Should Repair 12', () => {
+  const T = Type.Record(Type.Number(), Type.Number(), {
+    additionalProperties: Type.Object({ x: Type.Number() })
+  })
+  const value = Object.fromEntries([['__proto__', { x: null }]])
+  const result = Value.Repair(T, value)
+  Assert.IsEqual(result, {})
+  Assert.IsEqual(Object.getPrototypeOf(result) === Object.prototype, true)
+})

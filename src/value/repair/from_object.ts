@@ -45,6 +45,7 @@ export function FromObject(context: TProperties, type: TObject, value: unknown):
   // Properties
   const result = {} as Record<PropertyKey, unknown>
   for (const [key, schema] of Guard.Entries<TSchema>(type.properties)) {
+    if (Guard.IsUnsafePropertyKey(key)) continue
     if (!required.has(key) && Guard.IsUndefined(value[key])) continue
     result[key] = key in value
       ? FromType(context, schema, value[key])
@@ -54,6 +55,7 @@ export function FromObject(context: TProperties, type: TObject, value: unknown):
   const evaluatedKeys = Guard.Keys(type.properties)
   if (IsAdditionalProperties(type) && Guard.IsObject(type.additionalProperties)) {
     for (const key of Guard.Keys(value)) {
+      if (Guard.IsUnsafePropertyKey(key)) continue
       if (evaluatedKeys.includes(key)) continue
       result[key] = FromType(context, type.additionalProperties, value[key])
     }

@@ -155,3 +155,26 @@ Test('Should Repair 13', () => {
     z: { a: 0, b: 1 }
   })
 })
+// ------------------------------------------------------------------
+// Unsafe Property Key
+// ------------------------------------------------------------------
+Test('Should Repair 14', () => {
+  const properties = Object.fromEntries([
+    ['__proto__', Type.Optional(Type.Object({ x: Type.Number() }))],
+    ['safe', Type.Number()]
+  ])
+  const T = Type.Object(properties)
+  const value = Object.fromEntries([['__proto__', { x: null }], ['safe', 1]])
+  const result = Value.Repair(T, value)
+  Assert.IsEqual(result, { safe: 1 })
+  Assert.IsEqual(Object.getPrototypeOf(result) === Object.prototype, true)
+})
+Test('Should Repair 15', () => {
+  const T = Type.Object({}, {
+    additionalProperties: Type.Object({ x: Type.Number() })
+  })
+  const value = Object.fromEntries([['__proto__', { x: null }]])
+  const result = Value.Repair(T, value)
+  Assert.IsEqual(result, {})
+  Assert.IsEqual(Object.getPrototypeOf(result) === Object.prototype, true)
+})

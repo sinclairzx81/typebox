@@ -36,28 +36,26 @@ import { FromType } from './from_type.ts'
 import { IsAdditionalProperties } from '../../schema/types/index.ts'
 
 export function FromObject(context: TProperties, type: TObject, value: unknown): unknown {
-  if (!Guard.IsObject(value)) return value
-
-  const knownPropertyKeys = Guard.Keys(type.properties)
+  if (!Guard.IsObjectNotArray(value)) return value
+  const propertyKeys = Guard.Keys(type.properties)
   // Properties
-  for (const key of knownPropertyKeys) {
+  for (const propertyKey of propertyKeys) {
+    if (Guard.IsUnsafePropertyKey(propertyKey)) continue
     // Resolve Value for Property
-    const propertyValue = FromType(context, type.properties[key], value[key])
-
+    const propertyValue = FromType(context, type.properties[propertyKey], value[propertyKey])
     // Ambiguious Undefined: If the value is undefined, the type is optional there's no default. ignore.
-    const isUnassignableUndefined = Guard.IsUndefined(propertyValue) && (IsOptional(type.properties[key]) || !Guard.HasPropertyKey(type.properties[key], 'default') )
+    const isUnassignableUndefined = Guard.IsUndefined(propertyValue) && (IsOptional(type.properties[propertyKey]) || !Guard.HasPropertyKey(type.properties[propertyKey], 'default') )
     if (isUnassignableUndefined) continue
-
     // Assign
-    value[key] = propertyValue
+    value[propertyKey] = propertyValue
   }
-  // return if not additional properties
+  // Return if not additional properties
   if (!IsAdditionalProperties(type) || Guard.IsBoolean(type.additionalProperties)) return value
-  
   // AdditionalProperties
-  for (const key of Guard.Keys(value)) {
-    if (knownPropertyKeys.includes(key)) continue
-    value[key] = FromType(context, type.additionalProperties, value[key])
+  for (const valueKey of Guard.Keys(value)) {
+    if (Guard.IsUnsafePropertyKey(valueKey)) continue
+    if (propertyKeys.includes(valueKey)) continue
+    value[valueKey] = FromType(context, type.additionalProperties, value[valueKey])
   }
   return value
 }

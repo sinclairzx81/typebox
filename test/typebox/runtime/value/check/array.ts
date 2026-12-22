@@ -86,15 +86,6 @@ Test('Should not validate array with non uniqueItems', () => {
   const T = Type.Array(Type.Number(), { uniqueItems: true })
   Fail(T, [0, 0])
 })
-Test('Should validate array with uniqueItems when items are distinct nested arrays', () => {
-  const T = Type.Array(Type.Unknown(), { uniqueItems: true })
-  Ok(T, [[[1], 2], [[1, 2]]])
-  Ok(T, [['a', 'b'], ['a\nb']])
-})
-Test('Should validate array with uniqueItems when items are distinct nested objects', () => {
-  const T = Type.Array(Type.Unknown(), { uniqueItems: true })
-  Ok(T, [{ x: { y: 1 }, z: 2 }, { x: { y: 1, z: 2 } }])
-})
 // ---------------------------------------------------------
 // Contains
 // ---------------------------------------------------------
@@ -401,4 +392,18 @@ Test('Should handle sparse array maxContains 2', () => {
   A[1] = 1 //                 [<empty>, 1, <empty>]
   A[2] = 2 //                 [<empty>, 1, 2]
   Fail(T, A) //               fail: two visited elements match, exceeds maxContains
+})
+// ------------------------------------------------------------------
+// UniqueItems: Hashing Terminator
+//
+// Ref: https://github.com/sinclairzx81/typebox/pull/1744
+// ------------------------------------------------------------------
+Test('Should validate array with uniqueItems when items are distinct nested arrays', () => {
+  const T = Type.Array(Type.Unknown(), { uniqueItems: true })
+  Ok(T, [[[1], 2], [[1, 2]]])
+  Ok(T, [['a', 'b'], ['a\nb']])
+})
+Test('Should validate array with uniqueItems when items are distinct nested objects', () => {
+  const T = Type.Array(Type.Unknown(), { uniqueItems: true })
+  Ok(T, [{ x: { y: 1 }, z: 2 }, { x: { y: 1, z: 2 } }])
 })

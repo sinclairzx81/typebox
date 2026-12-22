@@ -85,3 +85,11 @@ Test('Should Create 6', () => {
   // @ts-ignore
   Assert.IsEqual(T.default, { x: 1 })
 })
+// ------------------------------------------------------------------
+// Unsafe Property Keys
+// ------------------------------------------------------------------
+Test('Should Create 7', () => {
+  const properties = Object.fromEntries([['prototype', Type.String()], ['safe', Type.Number()]])
+  const T = Type.Object(properties)
+  Assert.IsEqual(Value.Create(T), { safe: 0 })
+})

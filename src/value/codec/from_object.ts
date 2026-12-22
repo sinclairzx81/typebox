@@ -32,7 +32,6 @@ import { Guard } from '../../guard/index.ts'
 import { type TObject, type TProperties } from '../../type/index.ts'
 import { FromType } from './from_type.ts'
 import { Callback } from './callback.ts'
-
 import { IsOptionalUndefined } from '../shared/optional_undefined.ts'
 
 // ------------------------------------------------------------------
@@ -40,8 +39,8 @@ import { IsOptionalUndefined } from '../shared/optional_undefined.ts'
 // ------------------------------------------------------------------
 function Decode(direction: string, context: TProperties, type: TObject, value: unknown): unknown {
   if (!Guard.IsObjectNotArray(value)) return value
-  
   for (const key of Guard.Keys(type.properties)) {
+    // if (Guard.IsUnsafePropertyKey(key)) continue // unreachable
     // Ignore for non-present or optional-undefined
     if(!Guard.HasPropertyKey(value, key) || IsOptionalUndefined(type.properties[key], key, value)) continue
     value[key] = FromType(direction, context, type.properties[key], value[key])
@@ -54,15 +53,14 @@ function Decode(direction: string, context: TProperties, type: TObject, value: u
 function Encode(direction: string, context: TProperties, type: TObject, value: unknown): unknown {
   const exterior = Callback(direction, context, type, value)
   if (!Guard.IsObjectNotArray(exterior)) return exterior
-
   for (const key of Guard.Keys(type.properties)) {
+    // if (Guard.IsUnsafePropertyKey(key)) continue // unreachable
     // Ignore for non-present or optional-undefined
     if(!Guard.HasPropertyKey(exterior, key) || IsOptionalUndefined(type.properties[key], key, exterior)) continue
     exterior[key] = FromType(direction, context, type.properties[key], exterior[key])
   }
   return exterior
 }
-
 // ------------------------------------------------------------------
 // FromObject
 // ------------------------------------------------------------------

@@ -28,52 +28,52 @@ THE SOFTWARE.
 
 // deno-fmt-ignore-file
 
-import * as T from '../../type/index.ts'
+import * as Type from '../../type/index.ts'
 
 // ------------------------------------------------------------------
 // Insert
 // ------------------------------------------------------------------
-export type TInsert = T.Static<typeof Insert>
-export const Insert: T.TObject<{
-  type: T.TLiteral<'insert'>
-  path: T.TString
-  value: T.TUnknown
-}> = T.Object({
-  type: T.Literal('insert'),
-  path: T.String(),
-  value: T.Unknown(),
+export type TInsert = Type.Static<typeof Insert>
+export const Insert: Type.TObject<{
+  type: Type.TLiteral<'insert'>
+  path: Type.TString
+  value: Type.TUnknown
+}> = Type.Object({
+  type: Type.Literal('insert'),
+  path: Type.String(),
+  value: Type.Unknown(),
 })
 // ------------------------------------------------------------------
 // Update
 // ------------------------------------------------------------------
-export type TUpdate = T.Static<typeof Update>
-export const Update: T.TObject<{
-  type: T.TLiteral<'update'>
-  path: T.TString
-  value: T.TUnknown
-}> = T.Object({
-  type: T.Literal('update'),
-  path: T.String(),
-  value: T.Unknown(),
+export type TUpdate = Type.Static<typeof Update>
+export const Update: Type.TObject<{
+  type: Type.TLiteral<'update'>
+  path: Type.TString
+  value: Type.TUnknown
+}> = Type.Object({
+  type: Type.Literal('update'),
+  path: Type.String(),
+  value: Type.Unknown(),
 })
 // ------------------------------------------------------------------
 // Delete
 // ------------------------------------------------------------------
-export type TDelete = T.Static<typeof Delete>
-export const Delete: T.TObject<{
-  type: T.TLiteral<'delete'>
-  path: T.TString
-}> = T.Object({
-  type: T.Literal('delete'),
-  path: T.String(),
+export type TDelete = Type.Static<typeof Delete>
+export const Delete: Type.TObject<{
+  type: Type.TLiteral<'delete'>
+  path: Type.TString
+}> = Type.Object({
+  type: Type.Literal('delete'),
+  path: Type.String(),
 })
 // ------------------------------------------------------------------
 // Edit
 // ------------------------------------------------------------------
-export type TEdit = T.Static<typeof Edit>
-export const Edit: T.TUnion<[
+export type TEdit = Type.Static<typeof Edit>
+export const Edit: Type.TUnion<[
   typeof Insert, 
   typeof Update, 
   typeof Delete
-]> = T.Union([Insert, Update, Delete])
+]> = Type.Union([Insert, Update, Delete])
 

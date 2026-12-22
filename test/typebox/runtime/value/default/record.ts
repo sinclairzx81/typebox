@@ -65,3 +65,28 @@ Test('Should Default 10', () => {
   const R = Value.Default(T, { 0: undefined, a: undefined })
   Assert.IsEqual(R, { 0: 1, a: undefined })
 })
+// ------------------------------------------------------------------
+// Unsafe Property Key
+// ------------------------------------------------------------------
+Test('Should Default 11', () => {
+  const T = Type.Record(Type.String(), Type.Object({ x: Type.Number({ default: 1 }) }, { default: {} }))
+  const value = Object.fromEntries([['__proto__', Object.prototype]])
+  try {
+    Value.Default(T, value)
+    Assert.IsEqual(Object.prototype.hasOwnProperty.call(Object.prototype, 'x'), false)
+  } finally {
+    delete (Object.prototype as { x?: unknown }).x
+  }
+})
+Test('Should Default 12', () => {
+  const T = Type.Record(Type.Number(), Type.Number(), {
+    additionalProperties: Type.Object({ x: Type.Number({ default: 1 }) })
+  })
+  const value = Object.fromEntries([['__proto__', Object.prototype]])
+  try {
+    Value.Default(T, value)
+    Assert.IsEqual(Object.prototype.hasOwnProperty.call(Object.prototype, 'x'), false)
+  } finally {
+    delete (Object.prototype as { x?: unknown }).x
+  }
+})

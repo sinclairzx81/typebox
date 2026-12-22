@@ -49,3 +49,28 @@ Test('Should Convert 8', () => {
   const R = Value.Convert(T, { '0': '1', x: 0 })
   Assert.IsEqual(R, { '0': 1, x: null })
 })
+// ------------------------------------------------------------------
+// Unsafe Property Keys
+// ------------------------------------------------------------------
+Test('Should Convert 9', () => {
+  const T = Type.Record(Type.String(), Type.Number())
+  const value = Object.fromEntries([['prototype', '3'], ['safe', '4']])
+  const R = Value.Convert(T, value)
+  const expected = Object.fromEntries([['prototype', '3'], ['safe', 4]])
+  Assert.IsEqual(R, expected)
+})
+Test('Should Convert 10', () => {
+  const T = Type.Record(Type.Number(), Type.Number(), { additionalProperties: Type.Boolean() })
+  const value = Object.fromEntries([['0', '1'], ['prototype', 'true'], ['safe', 'false']])
+  const R = Value.Convert(T, value)
+  const expected = Object.fromEntries([['0', 1], ['prototype', 'true'], ['safe', false]])
+  Assert.IsEqual(R, expected)
+})
+// ------------------------------------------------------------------
+// Coverage
+// ------------------------------------------------------------------
+Test('Should Convert 11', () => {
+  const T = Type.Record(Type.String({ pattern: 'foo' }), Type.Number(), { additionalProperties: Type.Boolean() })
+  const R = Value.Convert(T, { xfooz: '123', other: 'true' })
+  Assert.IsEqual(R, { xfooz: 123, other: true })
+})

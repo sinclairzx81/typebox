@@ -28,7 +28,7 @@ THE SOFTWARE.
 
 // deno-fmt-ignore-file
 
-import Guard from '../../guard/index.ts'
+import { Guard } from '../../guard/index.ts'
 import { Memory } from '../../system/memory/index.ts'
 import { type TSchema } from '../../type/index.ts'
 import { type TProperties } from '../../type/index.ts'
@@ -61,7 +61,10 @@ function Modifiers(type: TSchema, next: TSchema): TSchema {
 // ------------------------------------------------------------------
 function FromProperties(properties: TProperties): TProperties {
   const result = {} as TProperties
-  for (const key of Guard.Keys(properties)) result[key] = FromType(properties[key])
+  for (const key of Guard.Keys(properties)) {
+    if (Guard.IsUnsafePropertyKey(key)) continue
+    result[key] = FromType(properties[key])
+  }
   return result
 }
 // ------------------------------------------------------------------
