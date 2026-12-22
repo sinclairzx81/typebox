@@ -33,22 +33,23 @@ import { type TProperties, type TRecord, RecordPattern, RecordValue } from '../.
 import { IsAdditionalProperties, IsDefault } from '../../schema/types/index.ts'
 
 import { Guard } from '../../guard/index.ts'
-import { FromDefault } from './from_default.ts'
 import { FromType } from './from_type.ts'
 
 export function FromRecord(context: TProperties, type: TRecord, value: unknown): unknown {
-  if (!Guard.IsObject(value)) return value
+  if (!Guard.IsObjectNotArray(value)) return value
+  const recordKey = new RegExp(RecordPattern(type)), recordValue = RecordValue(type), valueKeys = Guard.Keys(value)
   // PatternProperties
-  const [recordKey, recordValue] = [new RegExp(RecordPattern(type)), RecordValue(type)]
-  for (const key of Guard.Keys(value)) {
-    if (!(recordKey.test(key) && IsDefault(recordValue))) continue
-    value[key] = FromType(context, recordValue, value[key])
+  for (const valueKey of valueKeys) {
+    if (Guard.IsUnsafePropertyKey(valueKey)) continue
+    if (!(recordKey.test(valueKey) && IsDefault(recordValue))) continue
+    value[valueKey] = FromType(context, recordValue, value[valueKey])
   }
   // AdditionalProperties
   if (!IsAdditionalProperties(type)) return value
-  for (const key of Guard.Keys(value)) {
-    if (recordKey.test(key)) continue
-    value[key] = FromType(context, type.additionalProperties, value[key])
+  for (const valueKey of valueKeys) {
+    if (Guard.IsUnsafePropertyKey(valueKey)) continue
+    if (recordKey.test(valueKey)) continue
+    value[valueKey] = FromType(context, type.additionalProperties, value[valueKey])
   }
   return value
 }

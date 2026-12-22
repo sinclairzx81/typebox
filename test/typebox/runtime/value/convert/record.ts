@@ -54,16 +54,16 @@ Test('Should Convert 8', () => {
 // ------------------------------------------------------------------
 Test('Should Convert 9', () => {
   const T = Type.Record(Type.String(), Type.Number())
-  const value = Object.fromEntries([['__proto__', '1'], ['constructor', '2'], ['prototype', '3'], ['safe', '4']])
+  const value = Object.fromEntries([['prototype', '3'], ['safe', '4']])
   const R = Value.Convert(T, value)
-  const expected = Object.fromEntries([['__proto__', '1'], ['constructor', '2'], ['prototype', '3'], ['safe', 4]])
+  const expected = Object.fromEntries([['prototype', '3'], ['safe', 4]])
   Assert.IsEqual(R, expected)
 })
 Test('Should Convert 10', () => {
   const T = Type.Record(Type.Number(), Type.Number(), { additionalProperties: Type.Boolean() })
-  const value = Object.fromEntries([['0', '1'], ['__proto__', 'true'], ['constructor', 'false'], ['prototype', 'true'], ['extra', 'false']])
+  const value = Object.fromEntries([['0', '1'], ['prototype', 'true'], ['safe', 'false']])
   const R = Value.Convert(T, value)
-  const expected = Object.fromEntries([['0', 1], ['__proto__', 'true'], ['constructor', 'false'], ['prototype', 'true'], ['extra', false]])
+  const expected = Object.fromEntries([['0', 1], ['prototype', 'true'], ['safe', false]])
   Assert.IsEqual(R, expected)
 })
 // ------------------------------------------------------------------

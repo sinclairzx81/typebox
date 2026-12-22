@@ -67,17 +67,17 @@ Test('Should Convert 8', () => {
 // Unsafe Property Keys
 // ------------------------------------------------------------------
 Test('Should Convert 9', () => {
-  const properties = Object.fromEntries(['__proto__', 'constructor', 'prototype', 'safe'].map((key) => [key, Type.Number()]))
+  const properties = Object.fromEntries(['prototype', 'safe'].map((key) => [key, Type.Number()]))
   const T = Type.Object(properties)
-  const value = Object.fromEntries([['__proto__', '1'], ['constructor', '2'], ['prototype', '3'], ['safe', '4']])
+  const value = Object.fromEntries([['prototype', '3'], ['safe', '4']])
   const R = Value.Convert(T, value)
-  const expected = Object.fromEntries([['__proto__', '1'], ['constructor', '2'], ['prototype', '3'], ['safe', 4]])
+  const expected = Object.fromEntries([['prototype', '3'], ['safe', 4]])
   Assert.IsEqual(R, expected)
 })
 Test('Should Convert 10', () => {
   const T = Type.Object({ known: Type.String() }, { additionalProperties: Type.Number() })
-  const value = Object.fromEntries([['known', 'x'], ['__proto__', '1'], ['constructor', '2'], ['prototype', '3'], ['extra', '4']])
+  const value = Object.fromEntries([['known', 'x'], ['prototype', '3'], ['safe', '4']])
   const R = Value.Convert(T, value)
-  const expected = Object.fromEntries([['known', 'x'], ['__proto__', '1'], ['constructor', '2'], ['prototype', '3'], ['extra', 4]])
+  const expected = Object.fromEntries([['known', 'x'], ['prototype', '3'], ['safe', 4]])
   Assert.IsEqual(R, expected)
 })

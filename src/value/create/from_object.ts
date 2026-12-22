@@ -34,7 +34,10 @@ import { FromType } from './from_type.ts'
 
 export function FromObject(context: TProperties, type: TObject): unknown {
   const required = Guard.IsUndefined(type.required) ? [] : type.required
-  return required.reduce((result, key) => {
-    return { ...result, [key]: FromType(context, type.properties[key]) }
-  }, {})
+  const result: Record<PropertyKey, unknown> = {}
+  for (const key of required) {
+    if (Guard.IsUnsafePropertyKey(key)) continue
+    result[key] = FromType(context, type.properties[key])
+  }
+  return result
 }

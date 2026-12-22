@@ -33,7 +33,6 @@ import { RecordPattern, RecordValue, type TProperties, type TRecord } from '../.
 import { FromType } from './from_type.ts'
 import { Callback } from './callback.ts'
 
-
 // ------------------------------------------------------------------
 // Decode
 // ------------------------------------------------------------------
@@ -41,8 +40,8 @@ function Decode(direction: string, context: TProperties, type: TRecord, value: u
   if (!Guard.IsObjectNotArray(value)) return value
   const regexp = new RegExp(RecordPattern(type))
   for (const key of Guard.Keys(value)) {
+    if (Guard.IsUnsafePropertyKey(key)) continue
     if (!regexp.test(key)) continue
-
     value[key] = FromType(direction, context, RecordValue(type), value[key])
   }
   return Callback(direction, context, type, value)
@@ -56,12 +55,12 @@ function Encode(direction: string, context: TProperties, type: TRecord, value: u
   
   const regexp = new RegExp(RecordPattern(type))
   for (const key of Guard.Keys(exterior)) {
+    if (Guard.IsUnsafePropertyKey(key)) continue
     if (!regexp.test(key)) continue
     exterior[key] = FromType(direction, context, RecordValue(type), exterior[key])
   }
   return exterior
 }
-
 export function FromRecord(direction: string, context: TProperties, type: TRecord, value: unknown): unknown {
   return Guard.IsEqual(direction, 'Decode')
     ? Decode(direction, context, type, value)

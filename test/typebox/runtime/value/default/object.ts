@@ -393,3 +393,28 @@ Test('Should Default 34', () => {
   Assert.IsEqual(calls, 2)
   Assert.IsEqual(R, { x: 'v1', y: 2 })
 })
+// ------------------------------------------------------------------
+// Unsafe Property Key
+// ------------------------------------------------------------------
+Test('Should Default 35', () => {
+  const property = Type.Object({ x: Type.Number({ default: 1 }) })
+  const T = Type.Object(Object.fromEntries([['__proto__', property]]))
+  try {
+    Value.Default(T, {})
+    Assert.IsEqual(Object.prototype.hasOwnProperty.call(Object.prototype, 'x'), false)
+  } finally {
+    delete (Object.prototype as { x?: unknown }).x
+  }
+})
+Test('Should Default 36', () => {
+  const T = Type.Object({}, {
+    additionalProperties: Type.Object({ x: Type.Number({ default: 1 }) })
+  })
+  const value = Object.fromEntries([['__proto__', Object.prototype]])
+  try {
+    Value.Default(T, value)
+    Assert.IsEqual(Object.prototype.hasOwnProperty.call(Object.prototype, 'x'), false)
+  } finally {
+    delete (Object.prototype as { x?: unknown }).x
+  }
+})

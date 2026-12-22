@@ -388,3 +388,13 @@ Test('Should Guard Unsafe HasPropertyKey (Own)', () => {
   Assert.IsEqual(Guard.HasPropertyKey(obj, 'constructor'), true)
   Assert.IsEqual(Guard.HasPropertyKey(obj, 'prototype'), true)
 })
+// ------------------------------------------------------------------
+// EntriesRegExp (note: This function is deprecated)
+// ------------------------------------------------------------------
+Test('Should Guard EntriesRegExp (Deprecated)', () => {
+  const entries = Guard.EntriesRegExp({ foo: 1 })
+  Assert.IsEqual(entries.length, 1)
+  Assert.IsEqual(entries[0][0].test('foo'), true)
+  Assert.IsEqual(entries[0][0].test('xfoo'), false)
+  Assert.IsEqual(entries[0][1], 1)
+})
