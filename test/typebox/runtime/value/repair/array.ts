@@ -111,3 +111,37 @@ Test('Should Repair 21', () => {
   const result = Value.Repair(T, value)
   Assert.IsEqual(result, [1, 2, 3])
 })
+// -----------------------------------------------------------------
+// Constraints: MinItems Item Creation
+// -----------------------------------------------------------------
+Test('Should Repair 22', () => {
+  const T = Type.Array(Type.String({ default: 'b' }), { minItems: 2, uniqueItems: true })
+  const result = Value.Repair(T, ['a'])
+  Assert.IsEqual(result, ['a', 'b'])
+})
+Test('Should Repair 23', () => {
+  const T = Type.Array(Type.Array(Type.Number()), { minItems: 2 })
+  const result = Value.Repair(T, [[1]])
+  Assert.IsEqual(result, [[1], []])
+})
+Test('Should Repair 24', () => {
+  const T = Type.Array(Type.Union([Type.Number(), Type.Array(Type.Number())]), { minItems: 2 })
+  const result = Value.Repair(T, [1])
+  Assert.IsEqual(result, [1, 0])
+})
+Test('Should Repair 25', () => {
+  const T = Type.Array(Type.Unknown(), { minItems: 2 })
+  const result = Value.Repair(T, [1])
+  Assert.IsEqual(result, [1, undefined])
+})
+Test('Should Repair 26', () => {
+  const T = Type.Array(Type.Array(Type.Number(), { default: [9] }), { minItems: 2 })
+  const result = Value.Repair(T, [[1]])
+  Assert.IsEqual(result, [[1], [9]])
+})
+Test('Should Repair 27', () => {
+  const Item = Type.Array(Type.Number())
+  const T = Type.Array(Type.Ref('Item'), { minItems: 2 })
+  const result = Value.Repair({ Item }, T, [[1]])
+  Assert.IsEqual(result, [[1], []])
+})
