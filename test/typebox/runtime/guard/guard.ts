@@ -135,6 +135,21 @@ Test('Should guard IsMultipleOf: 14', () => {
 Test('Should guard IsMultipleOf: 15', () => {
   Assert.IsEqual(Guard.IsMultipleOf(1e308, 0.5), true)
 })
+Test('Should guard IsMultipleOf: 16', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(2, 0.4), true)
+  Assert.IsEqual(Guard.IsMultipleOf(-3, 0.15), true)
+  Assert.IsEqual(Guard.IsMultipleOf(7, 0.07), true)
+  Assert.IsEqual(Guard.IsMultipleOf(123000, 1.23), true)
+})
+Test('Should guard IsMultipleOf: 17', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(1, 0.4), false)
+  Assert.IsEqual(Guard.IsMultipleOf(123001, 1.23), false)
+})
+Test('Should guard IsMultipleOf: 18', () => {
+  Assert.IsEqual(Guard.IsMultipleOf(9007199254740991, 2), false)
+  Assert.IsEqual(Guard.IsMultipleOf(1e15, 0.3), false)
+  Assert.IsEqual(Guard.IsMultipleOf(1e308, 0.123456789), false)
+})
 // ------------------------------------------------------------------
 // Guard.IsHasPropertyKey
 // ------------------------------------------------------------------
