@@ -275,6 +275,23 @@ Test('Should guard DeepObject: 1', () => {
 Test('Should guard DeepObject: 2', () => {
   Assert.IsEqual(Guard.IsDeepEqual(1, {}), false)
 })
+Test('Should guard DeepObject: 3', () => {
+  Assert.IsEqual(Guard.IsDeepEqual({ a: undefined }, { b: undefined }), false)
+})
+Test('Should guard DeepObject: 4', () => {
+  Assert.IsEqual(Guard.IsDeepEqual({ toString: Object.prototype.toString }, { a: 1 }), false)
+})
+Test('Should guard DeepObject: 5', () => {
+  Assert.IsEqual(Guard.IsDeepEqual({ length: 0 }, []), false)
+  Assert.IsEqual(Guard.IsDeepEqual({ '0': 'a', length: 1 }, ['a']), false)
+  Assert.IsEqual(Guard.IsDeepEqual([], { length: 0 }), false)
+})
+Test('Should guard DeepObject: 6', () => {
+  const a = Object.assign(Object.create(null), { a: undefined })
+  const b = Object.assign(Object.create(null), { b: undefined })
+  Assert.IsEqual(Guard.IsDeepEqual(Object.create(null), Object.create(null)), true)
+  Assert.IsEqual(Guard.IsDeepEqual(a, b), false)
+})
 // ------------------------------------------------------------------
 // Guard.IsClassInstance
 // ------------------------------------------------------------------
