@@ -21,3 +21,15 @@ Test('Should Create 4', () => {
   const T = Type.Integer({ exclusiveMinimum: 10 })
   Assert.IsEqual(Value.Create(T), 11)
 })
+Test('Should Create 5', () => {
+  const T = Type.Integer({ maximum: -10 })
+  Assert.IsEqual(Value.Create(T), -10)
+})
+Test('Should Create 6', () => {
+  const T = Type.Integer({ exclusiveMaximum: 0 })
+  Assert.IsEqual(Value.Create(T), -1)
+})
+Test('Should Create 7', () => {
+  const T = Type.Integer({ maximum: -0.5 })
+  Assert.IsEqual(Value.Create(T), -1)
+})
