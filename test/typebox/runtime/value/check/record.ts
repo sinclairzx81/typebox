@@ -556,8 +556,20 @@ Test('Should handle IntegerPattern 5', () => {
   Fail(T, { '01': null })
 })
 // ------------------------------------------------------------------
-// StringPattern (^.*$)
+// StringKey (^[\s\S]*$)
 // ------------------------------------------------------------------
+Test('Should validate values of keys that contain line terminators', () => {
+  const T = Type.Record(Type.String(), Type.Number())
+  const S = Type.Record(Type.String(), Type.Number(), { additionalProperties: false })
+  for (const terminator of ['\n', '\r', '\u2028', '\u2029']) {
+    for (const key of [terminator, `a${terminator}`, `${terminator}b`, `a${terminator}b`]) {
+      Ok(T, { [key]: 1 })
+      Ok(S, { [key]: 1 })
+      Fail(T, { [key]: 'not a number' })
+      Fail(S, { [key]: 'not a number' })
+    }
+  }
+})
 Test('Should handle StringPattern 1', () => {
   const T = Type.Record(Type.String(), Type.Null(), {
     additionalProperties: false

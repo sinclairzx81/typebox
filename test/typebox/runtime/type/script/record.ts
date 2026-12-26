@@ -62,7 +62,7 @@ Test('Should Record 10', () => {
   Assert.IsEqual(T.b, 2)
 })
 Test('Should Record 11', () => {
-  const T: Type.TWith<Type.TRecord<'^.*$', Type.TNull>, {
+  const T: Type.TWith<Type.TRecord<'^[\\s\\S]*$', Type.TNull>, {
     a: 1
     b: 2
   }> = Type.Script('Record<string, null> with { a: 1, b: 2 }')

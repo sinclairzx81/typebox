@@ -361,7 +361,7 @@ Test('Should Priority 33', () => {
     Type.TObject<{
       a: Type.TString
     }>,
-    Type.TRecord<'^.*$', Type.TAny>
+    Type.TRecord<'^[\\s\\S]*$', Type.TAny>
   ] = Priority([B, A])
   Assert.IsEqual(R, [A, B])
 })
@@ -372,7 +372,7 @@ Test('Should Priority 34', () => {
     Type.TObject<{
       a: Type.TString
     }>,
-    Type.TRecord<'^.*$', Type.TAny>
+    Type.TRecord<'^[\\s\\S]*$', Type.TAny>
   ] = Priority([A, B])
   Assert.IsEqual(R, [A, B])
 })

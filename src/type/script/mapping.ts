@@ -868,7 +868,7 @@ export function PropertyListMapping(input: [unknown, unknown, unknown] | []): un
 // following definitions effectively become equivalent ...
 //
 //   const _0 = Type.Script('{ [x: string]: number }') // parsed
-//   const _1 = Type.Script('{ "^.*$": number }')      // explicit
+//   const _1 = Type.Script('{ "^[\s\S]*$": number }') // explicit
 //
 // Where both _0 and _1 are moved into patternProperties [1].
 //

@@ -43,7 +43,7 @@ Test('Should Instantiate 9', () => {
   Assert.IsTrue(Type.IsNumber(A.properties.x))
 })
 Test('Should Instantiate 11', () => {
-  const A: Type.TRecord<'^.*$', Type.TNumber> = Type.Instantiate({ A: Type.Number() }, Type.Record(Type.String(), Type.Ref('A')))
+  const A: Type.TRecord<'^[\\s\\S]*$', Type.TNumber> = Type.Instantiate({ A: Type.Number() }, Type.Record(Type.String(), Type.Ref('A')))
   Assert.IsTrue(Type.IsRecord(A))
   Assert.IsTrue(Type.IsString(Type.RecordKey(A)))
   Assert.IsTrue(Type.IsNumber(Type.RecordValue(A)))

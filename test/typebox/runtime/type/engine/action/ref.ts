@@ -53,8 +53,8 @@ Test('Should Ref 6', () => {
   Assert.IsEqual(S.foo, 'baz')
 })
 Test('Should Ref 7', () => {
-  const R: Type.TRecord<'^.*$', Type.TRef<'A'>> = Type.Record(Type.String(), Type.Ref('A', { foo: 'bar' }))
-  const S: Type.TRecord<'^.*$', Type.TRef<'A'>> = Type.Instantiate({}, R) // no-target
+  const R: Type.TRecord<'^[\\s\\S]*$', Type.TRef<'A'>> = Type.Record(Type.String(), Type.Ref('A', { foo: 'bar' }))
+  const S: Type.TRecord<'^[\\s\\S]*$', Type.TRef<'A'>> = Type.Instantiate({}, R) // no-target
   const V: Type.TRef<'A'> = Type.RecordValue(S)
 
   Assert.IsTrue(Type.IsRecord(S))
@@ -63,8 +63,8 @@ Test('Should Ref 7', () => {
   Assert.IsEqual(V.foo, 'bar')
 })
 Test('Should Ref 8', () => {
-  const R: Type.TRecord<'^.*$', Type.TRef<'A'>> = Type.Record(Type.String(), Type.Ref('A', { foo: 'bar' }))
-  const S: Type.TRecord<'^.*$', Type.TString> = Type.Instantiate({ A: Type.String({ foo: 'baz' }) }, R)
+  const R: Type.TRecord<'^[\\s\\S]*$', Type.TRef<'A'>> = Type.Record(Type.String(), Type.Ref('A', { foo: 'bar' }))
+  const S: Type.TRecord<'^[\\s\\S]*$', Type.TString> = Type.Instantiate({ A: Type.String({ foo: 'baz' }) }, R)
   const V: Type.TString = Type.RecordValue(S)
 
   Assert.IsTrue(Type.IsRecord(S))
