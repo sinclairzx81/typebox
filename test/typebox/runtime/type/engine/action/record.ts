@@ -16,19 +16,19 @@ Test('Should Record 1', () => {
   Assert.IsEqual(T.parameters[0].$ref, 'A')
 })
 Test('Should Record 2', () => {
-  const T: Type.TRecord<'^.*$', Type.TRef<'A'>> = Type.Record(Type.String(), Type.Ref('A'))
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TRef<'A'>> = Type.Record(Type.String(), Type.Ref('A'))
   const Key = Type.RecordKey(T)
   const Value = Type.RecordPattern(T)
   Assert.IsTrue(Type.IsRecord(T))
-  Assert.IsEqual(Value, '^.*$')
+  Assert.IsEqual(Value, '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsString(Key))
 })
 // ------------------------------------------------------------------
 // RecordKey
 // ------------------------------------------------------------------
 Test('Should Record 3', () => {
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(Type.String(), Type.Null())
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(Type.String(), Type.Null())
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
 })
 Test('Should Record 4', () => {
@@ -42,7 +42,7 @@ Test('Should Record 5', () => {
   Assert.IsTrue(Type.IsNumber(Type.RecordKey(T)))
 })
 Test('Should Record 6', () => {
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(Type.String({ pattern: 'foo' }), Type.Null())
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(Type.String({ pattern: 'foo' }), Type.Null())
   Assert.IsEqual(Type.RecordPattern(T), 'foo')
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
 })
@@ -50,16 +50,16 @@ Test('Should Record 6', () => {
 // RecordValue
 // ------------------------------------------------------------------
 Test('Should Record 7', () => {
-  const T: Type.TRecord<'^.*$', Type.TLiteral<12345>> = Type.Record(Type.String(), Type.Literal(12345))
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TLiteral<12345>> = Type.Record(Type.String(), Type.Literal(12345))
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsEqual(Type.RecordValue(T).const, 12345)
 })
 // ------------------------------------------------------------------
 //  Key: Any
 // ------------------------------------------------------------------
 Test('Should Record 8', () => {
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(Type.Any(), Type.Null())
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(Type.Any(), Type.Null())
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
 
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
@@ -178,8 +178,8 @@ Test('Should Record 19', () => {
 //  Key: String
 // ------------------------------------------------------------------
 Test('Should Record 20', () => {
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(Type.String(), Type.Null())
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(Type.String(), Type.Null())
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
 
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
@@ -226,70 +226,70 @@ Test('Should Record 23', () => {
 })
 Test('Should Record 24', () => {
   // The presence of TString causes collapse to TRecord despite TLiteral
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(
     Type.Union([
       Type.Literal('A'),
       Type.String()
     ]),
     Type.Null()
   )
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))
 })
 Test('Should Record 25', () => {
   // The presence of TNumber causes collapse to TRecord despite TLiteral<string>
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(
     Type.Union([
       Type.Literal('A'),
       Type.Number()
     ]),
     Type.Null()
   )
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))
 })
 Test('Should Record 26', () => {
   // The presence of TNumber causes collapse to TRecord despite TLiteral<number>
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(
     Type.Union([
       Type.Literal(1),
       Type.Number()
     ]),
     Type.Null()
   )
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))
 })
 Test('Should Record 27', () => {
   // Reverse: The presence of TNumber causes collapse to TRecord despite TLiteral<string>
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(
     Type.Union([
       Type.Number(),
       Type.Literal('A')
     ]),
     Type.Null()
   )
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))
 })
 Test('Should Record 28', () => {
   // Reverse: The presence of TNumber causes collapse to TRecord despite TLiteral<number>
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(
     Type.Union([
       Type.Number(),
       Type.Literal(1)
     ]),
     Type.Null()
   )
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))
@@ -322,7 +322,7 @@ Test('Should Record 30', () => {
 })
 Test('Should Record 31', () => {
   // Invalid keys filtered. The presence of TString causes collapse to TRecord despite having Literal key.
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Record(
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Record(
     Type.Union([
       Type.Literal('A'),
       Type.Symbol(),
@@ -330,7 +330,7 @@ Test('Should Record 31', () => {
     ]),
     Type.Null()
   )
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsRecord(T))
   Assert.IsTrue(Type.IsString(Type.RecordKey(T)))
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))

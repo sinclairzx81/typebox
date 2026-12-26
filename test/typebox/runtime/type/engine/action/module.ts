@@ -241,7 +241,7 @@ Test('Should Module 18', () => {
 Test('Should Module 19', () => {
   const A: {
     A: Type.TCyclic<{
-      A: Type.TRecord<'^.*$', Type.TRef<'A'>>
+      A: Type.TRecord<'^[\\s\\S]*$', Type.TRef<'A'>>
     }, 'A'>
   } = Type.Module({
     A: Type.Record(Type.String(), Type.Ref('A'))

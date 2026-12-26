@@ -10,7 +10,7 @@ Example usage is shown below.
 const T = Type.Record(Type.String(), Type.Number()) // const T = {
                                                     //   type: 'object',
                                                     //   patternProperties: {
-                                                    //     "^.*$": {
+                                                    //     "^[\\s\\S]*$": {
                                                     //        type: 'number'
                                                     //     }
                                                     //   }

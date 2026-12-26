@@ -22,6 +22,11 @@ Test('Should Clean 3', () => {
   const R = Value.Clean(T, { 0: null })
   Assert.IsEqual(R, { 0: null })
 })
+Test('Should Clean and retain keys that contain line terminators', () => {
+  const T = Type.Record(Type.String(), Type.String())
+  const R = Value.Clean(T, { 'a\nb': 'x', c: 'y' })
+  Assert.IsEqual(R, { 'a\nb': 'x', c: 'y' })
+})
 // ----------------------------------------------------------------
 // Clean Discard
 // ----------------------------------------------------------------

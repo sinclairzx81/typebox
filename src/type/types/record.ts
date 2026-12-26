@@ -35,7 +35,7 @@ import { type StaticType, type StaticDirection } from './static.ts'
 import { type TProperties } from './properties.ts'
 import { type TInteger, Integer, IntegerPattern } from './integer.ts'
 import { type TNumber, Number, NumberPattern } from './number.ts'
-import { type TString, String, StringPattern } from './string.ts'
+import { type TString, String } from './string.ts'
 import { type TDeferred, Deferred } from './deferred.ts'
 import { type TTemplateLiteralStatic } from '../engine/template_literal/index.ts'
 import { type TTemplateLiteralDecodeUnsafe, TemplateLiteralDecodeUnsafe } from '../engine/template_literal/decode.ts'
@@ -68,7 +68,7 @@ export type TNumberKey = typeof NumberKey
 
 export const IntegerKey = `^${IntegerPattern}$`
 export const NumberKey = `^${NumberPattern}$`
-export const StringKey = `^${StringPattern}$`
+export const StringKey = '^[\\s\\S]*$'
 
 // -------------------------------------------------------------------
 // Type
