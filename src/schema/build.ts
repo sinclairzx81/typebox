@@ -162,7 +162,7 @@ export function Build(...args: unknown[]): BuildResult {
   Engine.ResetUnique()
   Engine.ResetExternal()
   Engine.ResetFunctions()
-  const stack = Engine.Stack(context, schema)
+  const stack: Engine.XStack = { ...Engine.Stack(context, schema), referenceMatches: new WeakMap() }
   const build = new Engine.BuildContext(Engine.HasUnevaluated(context, schema))
   const call = Engine.CreateFunction(stack, build, schema, 'value')
   const functions = Engine.GetFunctions()

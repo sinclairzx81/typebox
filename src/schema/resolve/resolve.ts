@@ -189,8 +189,8 @@ function Match(schema: unknown, base: URL, ref: URL): Schema.XSchema | undefined
 // a resource root (carries its own $id). Used by FindResolvedResource
 // to tell a boundary hit from a landing inside a resource.
 // ------------------------------------------------------------------
-function Resource(context: Record<string, Schema.XSchema>, schema: Schema.XSchemaObject, base: string, ref: string): Schema.XId | undefined {
-  const result = RefInternal(context, schema, base, ref)
+function Resource(stack: Stack.XStack, schema: Schema.XSchemaObject, base: string, ref: string): Schema.XId | undefined {
+  const result = RefInternal(stack, schema, base, ref)
   return Schema.IsSchemaObject(result) && Schema.IsId(result) ? result : undefined
 }
 // ------------------------------------------------------------------
@@ -228,7 +228,7 @@ function FindDeferredResource(stack: Stack.XStack, ref: Schema.XRef, schema: Sch
 // ------------------------------------------------------------------
 function FindResolvedResource(stack: Stack.XStack, canonical: string, schema: Schema.XSchemaObject): XResolvedResource | undefined {
   if (Schema.IsId(schema)) return undefined
-  const resource = Resource(stack.context, /* safe-object-root */ stack.schema as Schema.XSchemaObject, stack.referenceBase, canonical)
+  const resource = Resource(stack, /* safe-object-root */ stack.schema as Schema.XSchemaObject, stack.referenceBase, canonical)
   if (!resource || stack.ids.includes(resource)) return undefined
   return { resource }
 }
@@ -244,22 +244,37 @@ function FindResolvedResource(stack: Stack.XStack, canonical: string, schema: Sc
 function RefInternalWithContext(context: Record<string, Schema.XSchema>, ref: string): Schema.XSchema | undefined {
   return Guard.HasPropertyKey(context, ref) ? context[ref] : undefined
 }
-function RefInternalWithLocal(schema: Schema.XSchema, base: URL, ref: URL): Schema.XSchema | undefined {
-  return Match(schema, base, ref)
+function RefInternalWithLocal(stack: Stack.XStack, schema: Schema.XSchema, base: URL, ref: URL): Schema.XSchema | undefined {
+  const cache = stack.referenceMatches
+  if (!cache || !Schema.IsSchemaObject(schema)) return Match(schema, base, ref)
+  let bases = cache.get(schema)
+  if (!bases) {
+    bases = new Map()
+    cache.set(schema, bases)
+  }
+  let targets = bases.get(base.href)
+  if (!targets) {
+    targets = new Map()
+    bases.set(base.href, targets)
+  }
+  // A missed local lookup can be repeated when the target is in a remote document.
+  if (!targets.has(ref.href)) targets.set(ref.href, Match(schema, base, ref))
+  return targets.get(ref.href)
 }
-function RefInternalWithRemote(context: Record<string, Schema.XSchema>, base: URL, ref: URL): Schema.XSchema | undefined {
+function RefInternalWithRemote(stack: Stack.XStack, base: URL, ref: URL): Schema.XSchema | undefined {
+  const { context } = stack
   const canonicalHref = CanonicalHref(ref)
   if (!Guard.HasPropertyKey(context, canonicalHref) || Guard.IsEqual(canonicalHref, CanonicalHref(base))) return undefined
   const remoteSchema = context[canonicalHref]
   const remoteBase = RelativeBase(remoteSchema, new URL(canonicalHref))
-  return Guard.IsEqual(ref.hash, '') ? remoteSchema : Match(remoteSchema, remoteBase, ref)
+  return Guard.IsEqual(ref.hash, '') ? remoteSchema : RefInternalWithLocal(stack, remoteSchema, remoteBase, ref)
 }
-function RefInternal(context: Record<string, Schema.XSchema>, schema: Schema.XSchema, base: string, ref: string): Schema.XSchema | undefined {
+function RefInternal(stack: Stack.XStack, schema: Schema.XSchema, base: string, ref: string): Schema.XSchema | undefined {
   const absoluteBase = AbsoluteBase(base)
   const target = Stack.NextUri(ref, absoluteBase.href)
-  return RefInternalWithContext(context, ref) ??
-    RefInternalWithLocal(schema, absoluteBase, target) ??
-    RefInternalWithRemote(context, absoluteBase, target)
+  return RefInternalWithContext(stack.context, ref) ??
+    RefInternalWithLocal(stack, schema, absoluteBase, target) ??
+    RefInternalWithRemote(stack, absoluteBase, target)
 }
 // ------------------------------------------------------------------
 // RefNextStack
@@ -309,7 +324,7 @@ function RefResultNotFound(stack: Stack.XStack, schema: Schema.XSchema | undefin
 // subsequent evaluation.
 // ------------------------------------------------------------------
 export function Ref(stack: Stack.XStack, ref: Schema.XRef): XRefResult {
-  const schema = RefInternal(stack.context, RefRoot(stack, ref), stack.referenceBase, ref.$ref)
+  const schema = RefInternal(stack, RefRoot(stack, ref), stack.referenceBase, ref.$ref)
   return Schema.IsSchemaObject(schema) ? RefResultFound(stack, ref, schema) : RefResultNotFound(stack, schema)
 }
 // ------------------------------------------------------------------
@@ -324,7 +339,7 @@ function IsRecursiveAnchorInScope(stack: Stack.XStack): boolean {
 }
 export function RecursiveRef(stack: Stack.XStack, recursiveRef: Schema.XRecursiveRef): Schema.XSchema | undefined {
   const schema = IsRecursiveAnchorInScope(stack) ? stack.recursiveAnchor : stack.lexicalSchema
-  return RefInternal(stack.context, schema as never, stack.lexicalBase, recursiveRef.$recursiveRef)
+  return RefInternal(stack, schema as never, stack.lexicalBase, recursiveRef.$recursiveRef)
 }
 // ------------------------------------------------------------------
 // DynamicRef: Draft 2020-12
@@ -359,6 +374,6 @@ function DynamicRefWhenFound(stack: Stack.XStack, name: string, fragmentTarget: 
 export function DynamicRef(stack: Stack.XStack, dynamicRef: Schema.XDynamicRef): Schema.XSchema | undefined {
   const name = DynamicRefName(stack, dynamicRef.$dynamicRef)
   const fragmentRoot = dynamicRef.$dynamicRef.startsWith('#') ? stack.lexicalSchema : stack.schema
-  const fragmentTarget = RefInternal(stack.context, fragmentRoot, stack.lexicalBase, dynamicRef.$dynamicRef)
+  const fragmentTarget = RefInternal(stack, fragmentRoot, stack.lexicalBase, dynamicRef.$dynamicRef)
   return Guard.IsUndefined(fragmentTarget) ? FindScopedDynamicAnchor(stack, name) : DynamicRefWhenFound(stack, name, fragmentTarget)
 }
