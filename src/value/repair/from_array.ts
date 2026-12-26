@@ -59,7 +59,7 @@ function MakeUnique(values: unknown[]) {
 export function FromArray(context: TProperties, type: TArray, value: unknown): unknown {
   if (Check(context, type, value)) return value
   const created = Guard.IsArray(value) ? value : Create(context, type)
-  const minimum = IsMinItems(type) && created.length < type.minItems ? [...created, ...Array.from({ length: type.minItems - created.length }, () => Create(context, type))] : created
+  const minimum = IsMinItems(type) && created.length < type.minItems ? [...created, ...Array.from({ length: type.minItems - created.length }, () => Create(context, type.items))] : created
   const maximum = IsMaxItems(type) && minimum.length > type.maxItems ? minimum.slice(0, type.maxItems) : minimum
   const repaired = maximum.map((value: unknown) => FromType(context, type.items, value))
   if(!IsUniqueItems(type) || (IsUniqueItems(type) && !Guard.IsEqual(type.uniqueItems, true))) return repaired
