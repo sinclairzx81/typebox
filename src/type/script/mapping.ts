@@ -867,8 +867,8 @@ export function PropertyListMapping(input: [unknown, unknown, unknown] | []): un
 // as group select is derived from property key match only, the 
 // following definitions effectively become equivalent ...
 //
-//   const _0 = Type.Script('{ [x: string]: number }') // parsed
-//   const _1 = Type.Script('{ "^.*$": number }')      // explicit
+//   const _0 = Type.Script('{ [x: string]: number }')   // parsed
+//   const _1 = Type.Script('{ "^[\\s\\S]*$": number }') // explicit
 //
 // Where both _0 and _1 are moved into patternProperties [1].
 //
@@ -1315,12 +1315,12 @@ export function PatternBigIntMapping(input: '-?(?:0|[1-9][0-9]*)n'): unknown {
   return T.BigInt()
 }
 // -------------------------------------------------------------------
-// PatternString: '.*'
+// PatternString: '[\\s\\S]*'
 // -------------------------------------------------------------------
-export type TPatternStringMapping<Input extends '.*'> = (
+export type TPatternStringMapping<Input extends '[\\s\\S]*'> = (
   T.TString
 )
-export function PatternStringMapping(input: '.*'): unknown {
+export function PatternStringMapping(input: '[\\s\\S]*'): unknown {
   return T.String()
 }
 // -------------------------------------------------------------------

@@ -579,3 +579,73 @@ Test('Should handle StringPattern 3', () => {
   Ok(T, { '🎉': null })
   Ok(T, { '🎉🎉🎉': null })
 })
+// ------------------------------------------------------------
+// Whitespace and Line Terminators
+//
+// Ref: https://github.com/sinclairzx81/typebox/pull/1766
+// ------------------------------------------------------------
+Test('Should handle Whitespace and Line Terminators 1', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\nb': null })
+  Fail(T, { 'a\nb': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 2', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { '\n': null })
+  Fail(T, { '\n': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 3', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\n': null })
+  Fail(T, { 'a\n': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 4', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\rb': null })
+  Fail(T, { 'a\rb': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 5', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\r\nb': null })
+  Fail(T, { 'a\r\nb': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 6', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\u2028b': null })
+  Fail(T, { 'a\u2028b': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 7', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\u2029b': null })
+  Fail(T, { 'a\u2029b': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 8', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\tb': null })
+  Fail(T, { 'a\tb': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 9', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\vb': null })
+  Fail(T, { 'a\vb': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 10', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\fb': null })
+  Fail(T, { 'a\fb': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 11', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a b': null })
+  Fail(T, { 'a b': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 12', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { 'a\u00a0b': null })
+  Fail(T, { 'a\u00a0b': 1 })
+})
+Test('Should handle Whitespace and Line Terminators 13', () => {
+  const T = Type.Record(Type.String(), Type.Null())
+  Ok(T, { '': null })
+  Fail(T, { '': 1 })
+})

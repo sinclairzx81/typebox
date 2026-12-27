@@ -102,9 +102,9 @@ Test('Should Action 20', () => {
   Assert.NotHasPropertyKey(T.properties, 'y')
 })
 Test('Should Action 21', () => {
-  const T: Type.TRecord<'^.*$', Type.TNull> = Type.Script('Record<string, null>')
+  const T: Type.TRecord<'^[\\s\\S]*$', Type.TNull> = Type.Script('Record<string, null>')
   Assert.IsTrue(Type.IsRecord(T))
-  Assert.IsEqual(Type.RecordPattern(T), '^.*$')
+  Assert.IsEqual(Type.RecordPattern(T), '^[\\s\\S]*$')
   Assert.IsTrue(Type.IsNull(Type.RecordValue(T)))
 })
 Test('Should Action 22', () => {

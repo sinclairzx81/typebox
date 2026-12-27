@@ -188,3 +188,73 @@ Test('Should validate enum (explicit)', () => {
   Ok(T, 'helloC')
   Fail(T, 'helloD')
 })
+// ------------------------------------------------------------
+// Whitespace and Line Terminators
+//
+// Ref: https://github.com/sinclairzx81/typebox/pull/1766
+// ------------------------------------------------------------
+Test('Should handle Whitespace and Line Terminators 1', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\nworld')
+  Fail(T, '\nhello')
+})
+Test('Should handle Whitespace and Line Terminators 2', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\n')
+  Fail(T, 'hell\n')
+})
+Test('Should handle Whitespace and Line Terminators 3', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\rworld')
+  Fail(T, '\rhello')
+})
+Test('Should handle Whitespace and Line Terminators 4', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\r\nworld')
+  Fail(T, '\r\nhello')
+})
+Test('Should handle Whitespace and Line Terminators 5', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\u2028world')
+  Fail(T, '\u2028hello')
+})
+Test('Should handle Whitespace and Line Terminators 6', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\u2029world')
+  Fail(T, '\u2029hello')
+})
+Test('Should handle Whitespace and Line Terminators 7', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\n\n')
+  Fail(T, 'world\nhello')
+})
+Test('Should handle Whitespace and Line Terminators 8', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\tworld')
+  Fail(T, '\thello')
+})
+Test('Should handle Whitespace and Line Terminators 9', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\vworld')
+  Fail(T, '\vhello')
+})
+Test('Should handle Whitespace and Line Terminators 10', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\fworld')
+  Fail(T, '\fhello')
+})
+Test('Should handle Whitespace and Line Terminators 11', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello world')
+  Fail(T, ' hello')
+})
+Test('Should handle Whitespace and Line Terminators 12', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello\u00a0world')
+  Fail(T, '\u00a0hello')
+})
+Test('Should handle Whitespace and Line Terminators 13', () => {
+  const T = Type.TemplateLiteral([Type.Literal('hello'), Type.String()])
+  Ok(T, 'hello')
+  Fail(T, '')
+})

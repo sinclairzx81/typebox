@@ -38,11 +38,11 @@ Test('Should TemplateLiteralDecode 2', () => {
   Assert.IsTrue(Type.IsString(A))
 })
 Test('Should TemplateLiteralDecode 3', () => {
-  const A: Type.TString = Type.TemplateLiteralDecode('^x-.*')
+  const A: Type.TString = Type.TemplateLiteralDecode('^x-[\\s\\S]*')
   Assert.IsTrue(Type.IsString(A))
 })
 Test('Should TemplateLiteralDecode 4', () => {
-  const A: Type.TString = Type.TemplateLiteralDecode('^x-.*$')
+  const A: Type.TString = Type.TemplateLiteralDecode('^x-[\\s\\S]*$')
   Assert.IsTrue(Type.IsString(A))
 })
 Test('Should TemplateLiteralDecode 5', () => {
@@ -67,13 +67,13 @@ Test('Should TemplateLiteralDecodeUnsafe 2', () => {
   Assert.IsTrue(Type.IsString(A))
 })
 Test('Should TemplateLiteralDecodeUnsafe 3', () => {
-  const A: Type.TString = Type.TemplateLiteralDecodeUnsafe('^x-.*')
+  const A: Type.TString = Type.TemplateLiteralDecodeUnsafe('^x-[\\s\\S]*')
   Assert.IsTrue(Type.IsString(A))
 })
 Test('Should TemplateLiteralDecodeUnsafe 4', () => {
-  const A: Type.TTemplateLiteral<'^x-.*$'> = Type.TemplateLiteralDecodeUnsafe('^x-.*$')
+  const A: Type.TTemplateLiteral<'^x-[\\s\\S]*$'> = Type.TemplateLiteralDecodeUnsafe('^x-[\\s\\S]*$')
   Assert.IsTrue(Type.IsTemplateLiteral(A))
-  Assert.IsTrue(Guard.IsEqual(A.pattern, '^x-.*$'))
+  Assert.IsTrue(Guard.IsEqual(A.pattern, '^x-[\\s\\S]*$'))
 })
 Test('Should TemplateLiteralDecodeUnsafe 5', () => {
   const A: Type.TUnion<[

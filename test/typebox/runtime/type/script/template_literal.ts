@@ -63,9 +63,9 @@ Test('Should TemplateLiteral 8', () => {
   Assert.IsEqual(T.pattern, '^hello -?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$')
 })
 Test('Should TemplateLiteral 9', () => {
-  const T: Type.TTemplateLiteral<'^hello .*$'> = Type.Script('`hello ${string}`')
+  const T: Type.TTemplateLiteral<'^hello [\\s\\S]*$'> = Type.Script('`hello ${string}`')
   Assert.IsTrue(Type.IsTemplateLiteral(T))
-  Assert.IsEqual(T.pattern, '^hello .*$')
+  Assert.IsEqual(T.pattern, '^hello [\\s\\S]*$')
 })
 Test('Should TemplateLiteral 10', () => {
   const T: Type.TTemplateLiteral<'^hello -?(?:0|[1-9][0-9]*)$'> = Type.Script('`hello ${integer}`')
