@@ -62,7 +62,7 @@ Test('Should Record 10', () => {
   Assert.IsEqual(T.b, 2)
 })
 Test('Should Record 11', () => {
-  const T: Type.TWith<Type.TRecord<'^.*$', Type.TNull>, {
+  const T: Type.TWith<Type.TRecord<'^[\\s\\S]*$', Type.TNull>, {
     a: 1
     b: 2
   }> = Type.Script('Record<string, null> with { a: 1, b: 2 }')
@@ -134,11 +134,11 @@ Test('Should Record 19', () => {
   Assert.IsTrue(Type.IsString(T.properties.helloB))
 })
 Test('Should Record 20', () => {
-  const T: Type.TRecord<'^hello.*$', Type.TString> = Type.Script('Record<`hello${string}`, string>')
+  const T: Type.TRecord<'^hello[\\s\\S]*$', Type.TString> = Type.Script('Record<`hello${string}`, string>')
   Assert.IsTrue(Type.IsRecord(T))
   const Key = Type.RecordPattern(T)
   const Value = Type.RecordValue(T)
-  Assert.IsEqual(Key, '^hello.*$')
+  Assert.IsEqual(Key, '^hello[\\s\\S]*$')
   Assert.IsTrue(Type.IsString(Value))
 })
 Test('Should Record 21', () => {

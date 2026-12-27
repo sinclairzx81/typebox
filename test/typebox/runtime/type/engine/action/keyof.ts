@@ -308,9 +308,9 @@ Test('Should KeyOf 26', () => {
 // ------------------------------------------------------------------
 Test('Should KeyOf 27', () => {
   const K = Type.Record(Type.TemplateLiteral('x-${string}'), Type.Null())
-  const T: Type.TTemplateLiteral<'^x-.*$'> = Type.KeyOf(K)
+  const T: Type.TTemplateLiteral<'^x-[\\s\\S]*$'> = Type.KeyOf(K)
   Assert.IsTrue(Type.IsTemplateLiteral(T))
-  Assert.IsTrue(Guard.IsEqual(T.pattern, '^x-.*$'))
+  Assert.IsTrue(Guard.IsEqual(T.pattern, '^x-[\\s\\S]*$'))
 })
 Test('Should KeyOf 28', () => {
   const K = Type.Record(Type.TemplateLiteral('x-${1|2}'), Type.Null())

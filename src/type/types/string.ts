@@ -30,12 +30,12 @@ THE SOFTWARE.
 // deno-fmt-ignore-file
 
 import { Memory } from '../../system/memory/index.ts'
-import { type TSchema, type TSchemaOptions, type TStringOptions, IsKind } from './schema.ts'
+import { type TSchema, type TStringOptions, IsKind } from './schema.ts'
 
 // ------------------------------------------------------------------
 // StringPattern
 // ------------------------------------------------------------------
-export const StringPattern = '.*'
+export const StringPattern = '[\\s\\S]*'
 // ------------------------------------------------------------------
 // Static
 // ------------------------------------------------------------------

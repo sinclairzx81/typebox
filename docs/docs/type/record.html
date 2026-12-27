@@ -1,11 +1,11 @@
 <h1>Type.Record</h1>
 <p>Creates a Record type.</p>
 <h2>Example</h2>
-<p>Example usage is shown below.</p>
+<p>The following example shows how to create a Record type.</p>
 <pre><code class="language-typescript">const T = Type.Record(Type.String(), Type.Number()) // const T = {
                                                     //   type: &#39;object&#39;,
                                                     //   patternProperties: {
-                                                    //     &quot;^.*$&quot;: {
+                                                    //     &#39;^[\\s\\S]*$&#39;: {
                                                     //        type: &#39;number&#39;
                                                     //     }
                                                     //   }
@@ -19,3 +19,19 @@ type T = Static&lt;typeof T&gt;                           // type T = {
 <p>Use the IsRecord function to guard values of this type.</p>
 <pre><code class="language-typescript">Type.IsRecord(value)                                // value is TRecord&lt;string, TSchema&gt;
 </code></pre>
+<h2>Excess Properties</h2>
+<p>Records are open by default. A property whose key does not match the Record&#39;s key pattern is an additional property, and non-matching keys are accepted unless stated otherwise. Object types work the same way for properties beyond those they specify. TypeBox follows JSON Schema semantics primarily to enable Object and Record extension via logical intersection. For more information about this concept, see the following link.</p>
+<p><a href="https://json-schema.org/understanding-json-schema/reference/object#extending">JSON Schema: Extending Closed Schemas</a></p>
+<p>These semantics are rarely noticeable for Records with String keys, but become apparent with narrower key types. In the following example, the key <code>not-a-number</code> is outside the set of numeric keys, so it is accepted as an additional property.</p>
+<pre><code class="language-typescript">const T = Type.Record(Type.Number(), Type.String())
+
+Schema.Check(T, { &#39;not-a-number&#39;: &#39;hello&#39; })  // true ???
+</code></pre>
+<p>To accept only keys that match the key pattern, set the <code>additionalProperties: false</code>.</p>
+<pre><code class="language-typescript">const T = Type.Record(Type.Number(), Type.String(), {
+  additionalProperties: false // disallow non-numeric keys!!
+})
+
+Schema.Check(T, { &#39;not-a-number&#39;: &#39;hello&#39; })  // false
+</code></pre>
+<p>Using <code>additionalProperties: false</code> is recommended for any key type narrower than String.</p>

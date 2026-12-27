@@ -125,10 +125,10 @@ Test('Should Create Record with TemplateLiteral 2', () => {
   Assert.IsTrue(Type.IsString(T.properties.helloB))
 })
 Test('Should Create Record with TemplateLiteral 3', () => {
-  const T: Type.TRecord<'^hello.*$', Type.TString> = Type.Record(Type.TemplateLiteral('hello${string}'), Type.String())
+  const T: Type.TRecord<'^hello[\\s\\S]*$', Type.TString> = Type.Record(Type.TemplateLiteral('hello${string}'), Type.String())
   Assert.IsTrue(Type.IsRecord(T))
   const Key = Type.RecordPattern(T)
   const Value = Type.RecordValue(T)
-  Assert.IsEqual(Key, '^hello.*$')
+  Assert.IsEqual(Key, '^hello[\\s\\S]*$')
   Assert.IsTrue(Type.IsString(Value))
 })

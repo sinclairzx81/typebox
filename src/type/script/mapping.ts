@@ -1315,12 +1315,12 @@ export function PatternBigIntMapping(input: '-?(?:0|[1-9][0-9]*)n'): unknown {
   return T.BigInt()
 }
 // -------------------------------------------------------------------
-// PatternString: '.*'
+// PatternString: '[\\s\\S]*'
 // -------------------------------------------------------------------
-export type TPatternStringMapping<Input extends '.*'> = (
+export type TPatternStringMapping<Input extends '[\\s\\S]*'> = (
   T.TString
 )
-export function PatternStringMapping(input: '.*'): unknown {
+export function PatternStringMapping(input: '[\\s\\S]*'): unknown {
   return T.String()
 }
 // -------------------------------------------------------------------
