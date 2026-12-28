@@ -96,3 +96,16 @@ Test('Should Record 7', () => {
   const E = EncodeUnsafe({}, T, D)
   Assert.IsEqual(E, Object.fromEntries([['prototype', 1], ['safe', 2]]))
 })
+// ------------------------------------------------------------------
+// Unicode Pattern
+// ------------------------------------------------------------------
+Test('Should Record with Unicode Pattern', () => {
+  const NumberToString = Type.Codec(Type.Number())
+    .Decode((value) => value.toString())
+    .Encode((value) => parseFloat(value))
+  const T = Type.Record(Type.String({ pattern: '^\\p{L}+$' }), NumberToString)
+  const D = Value.Decode(T, { é: 1 })
+  const E = Value.Encode(T, D)
+  Assert.IsEqual(D, { é: '1' })
+  Assert.IsEqual(E, { é: 1 })
+})

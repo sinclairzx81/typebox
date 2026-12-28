@@ -90,3 +90,11 @@ Test('Should Default 12', () => {
     delete (Object.prototype as { x?: unknown }).x
   }
 })
+// ------------------------------------------------------------------
+// Unicode Pattern
+// ------------------------------------------------------------------
+Test('Should Default Record with Unicode Pattern', () => {
+  const T = Type.Record(Type.String({ pattern: '^\\p{L}+$' }), Type.Number({ default: 1 }))
+  const R = Value.Default(T, { é: undefined })
+  Assert.IsEqual(R, { é: 1 })
+})

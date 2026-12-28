@@ -152,3 +152,11 @@ Test('Should Clean 19', () => {
   const R = Value.Clean(T, { x: 1, y: 2, z: 3 })
   Assert.IsEqual(R, {})
 })
+// ------------------------------------------------------------------
+// Unicode Pattern
+// ------------------------------------------------------------------
+Test('Should Clean Record with Unicode Pattern', () => {
+  const T = Type.Record(Type.String({ pattern: '^\\p{L}+$' }), Type.Number(), { additionalProperties: false })
+  const R = Value.Clean(T, { é: 1, 1: 2 })
+  Assert.IsEqual(R, { é: 1 })
+})

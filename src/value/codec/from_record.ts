@@ -38,7 +38,7 @@ import { Callback } from './callback.ts'
 // ------------------------------------------------------------------
 function Decode(direction: string, context: TProperties, type: TRecord, value: unknown): unknown {
   if (!Guard.IsObjectNotArray(value)) return value
-  const regexp = new RegExp(RecordPattern(type))
+  const regexp = new RegExp(RecordPattern(type), 'u')
   for (const key of Guard.Keys(value)) {
     if (Guard.IsUnsafePropertyKey(key)) continue
     if (!regexp.test(key)) continue
@@ -53,7 +53,7 @@ function Encode(direction: string, context: TProperties, type: TRecord, value: u
   const exterior = Callback(direction, context, type, value)
   if (!Guard.IsObjectNotArray(exterior)) return exterior
   
-  const regexp = new RegExp(RecordPattern(type))
+  const regexp = new RegExp(RecordPattern(type), 'u')
   for (const key of Guard.Keys(exterior)) {
     if (Guard.IsUnsafePropertyKey(key)) continue
     if (!regexp.test(key)) continue

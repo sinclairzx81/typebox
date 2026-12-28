@@ -102,3 +102,11 @@ Test('Should Repair 12', () => {
   Assert.IsEqual(result, {})
   Assert.IsEqual(Object.getPrototypeOf(result) === Object.prototype, true)
 })
+// ------------------------------------------------------------------
+// Unicode Pattern
+// ------------------------------------------------------------------
+Test('Should Repair Record with Unicode Pattern', () => {
+  const T = Type.Record(Type.String({ pattern: '^\\p{L}+$' }), Type.Number())
+  const R = Value.Repair(T, { é: '1' })
+  Assert.IsEqual(R, { é: 1 })
+})
