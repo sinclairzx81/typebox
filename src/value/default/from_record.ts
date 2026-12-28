@@ -30,7 +30,7 @@ THE SOFTWARE.
 // deno-lint-ignore-file
 
 import { type TProperties, type TRecord, RecordPattern, RecordValue } from '../../type/index.ts'
-import { IsAdditionalProperties, IsDefault } from '../../schema/types/index.ts'
+import { IsAdditionalProperties } from '../../schema/types/index.ts'
 
 import { Guard } from '../../guard/index.ts'
 import { FromType } from './from_type.ts'
@@ -41,7 +41,7 @@ export function FromRecord(context: TProperties, type: TRecord, value: unknown):
   // PatternProperties
   for (const valueKey of valueKeys) {
     if (Guard.IsUnsafePropertyKey(valueKey)) continue
-    if (!(recordKey.test(valueKey) && IsDefault(recordValue))) continue
+    if (!recordKey.test(valueKey)) continue
     value[valueKey] = FromType(context, recordValue, value[valueKey])
   }
   // AdditionalProperties

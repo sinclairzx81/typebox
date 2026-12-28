@@ -66,6 +66,19 @@ Test('Should Default 10', () => {
   Assert.IsEqual(R, { 0: 1, a: undefined })
 })
 // ------------------------------------------------------------------
+// Nested
+// ------------------------------------------------------------------
+Test('Should Default nested properties of Record values', () => {
+  const T = Type.Record(Type.String(), Type.Object({ x: Type.Number({ default: 1 }) }))
+  const R = Value.Default(T, { a: {}, b: { x: 2 } })
+  Assert.IsEqual(R, { a: { x: 1 }, b: { x: 2 } })
+})
+Test('Should Default nested array items of Record values', () => {
+  const T = Type.Record(Type.String(), Type.Array(Type.Number({ default: 1 })))
+  const R = Value.Default(T, { a: [undefined] })
+  Assert.IsEqual(R, { a: [1] })
+})
+// ------------------------------------------------------------------
 // Unsafe Property Key
 // ------------------------------------------------------------------
 Test('Should Default 11', () => {
