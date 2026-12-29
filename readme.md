@@ -169,6 +169,7 @@ import Schema from 'typebox/schema'
 The compiler accepts TypeBox types as well as plain JSON Schema objects, and returns a Validator instance which can be used to check values. The following compiles a Vector type.
 
 ```typescript
+import Type from 'typebox'
 import Schema from 'typebox/schema'
 
 // Compile
