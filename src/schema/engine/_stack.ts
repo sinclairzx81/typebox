@@ -45,6 +45,8 @@ export interface XStack {
   readonly context: Record<string, Schema.XSchema>
   /** The entry schema. */
   readonly schema: Schema.XSchema
+  /** Build-only matches by resource, absolute base and target. Shared by child frames. */
+  readonly referenceMatches?: WeakMap<Schema.XSchemaObject, Map<string, Map<string, Schema.XSchema | undefined>>>
   /** Visited $id schemas, kept only to detect resource re-entry (see resolve.ts FindResolvedResource). */
   readonly ids: Schema.XId[]
   /** Nearest enclosing $id schema, used as the root for local pointer resolution. */

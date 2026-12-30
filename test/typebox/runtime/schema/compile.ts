@@ -103,3 +103,48 @@ Test('Should Compile 10', () => {
     System.Settings.Reset()
   }
 })
+
+// ------------------------------------------------------------------
+// Reference resolution during compilation
+// ------------------------------------------------------------------
+Test('Should avoid additional resource scans for repeated references to the same anchor', () => {
+  function CountSearches(count: number) {
+    let visits = 0
+    const schema = {
+      $id: 'https://example.com/fields',
+      $defs: { value: { $anchor: 'value', type: 'integer' } },
+      'x-observed': new Proxy({}, {
+        ownKeys(target) {
+          visits++
+          return Reflect.ownKeys(target)
+        }
+      }),
+      type: 'object',
+      properties: Object.fromEntries(Array.from({ length: count }, (_, i) => [String(i), { $ref: '#value' }]))
+    }
+    const validator = Schema.Compile(schema)
+    const searches = visits
+    Assert.IsTrue(validator.Check({ [count - 1]: 1 }))
+    Assert.IsFalse(validator.Check({ [count - 1]: '1' }))
+    return searches
+  }
+  Assert.IsEqual(CountSearches(1), CountSearches(48))
+})
+Test('Should resolve the same anchor name separately in different resources', () => {
+  const A = { $id: 'https://example.com/a', $defs: { value: { $anchor: 'value', type: 'integer' } }, $ref: '#value' }
+  const B = { $id: 'https://example.com/b', $defs: { value: { $anchor: 'value', type: 'string' } }, $ref: '#value' }
+  const validator = Schema.Compile({ type: 'object', properties: { a: A, b: B } })
+  Assert.IsTrue(validator.Check({ a: 1, b: '1' }))
+  Assert.IsFalse(validator.Check({ a: 1, b: 1 }))
+  Assert.IsFalse(validator.Check({ a: '1', b: '1' }))
+})
+Test('Should find a remote anchor added after a previous compilation missed it', () => {
+  const remote = { $id: 'https://example.com/remote', $defs: {} }
+  const context = { [remote.$id]: remote }
+  const schema = { $ref: remote.$id + '#value' }
+  Assert.IsFalse(Schema.Compile(context, schema).Check(1))
+  Object.assign(remote.$defs, { value: { $anchor: 'value', type: 'integer' } })
+  const validator = Schema.Compile(context, schema)
+  Assert.IsTrue(validator.Check(1))
+  Assert.IsFalse(validator.Check('1'))
+})
