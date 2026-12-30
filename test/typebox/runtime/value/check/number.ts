@@ -93,6 +93,13 @@ Test('Should validate multipleOf (negative fractional)', () => {
   Ok(T, -2.3)
   Fail(T, -0.15)
 })
+Test('Should validate multipleOf (integer, fractional divisor)', () => {
+  const T = Type.Number({ multipleOf: 0.15 })
+  Ok(T, 3)
+  Ok(T, -3)
+  Ok(T, 0)
+  Fail(T, 1)
+})
 // ------------------------------------------------------------------
 // Constraints: BigInt
 // ------------------------------------------------------------------
