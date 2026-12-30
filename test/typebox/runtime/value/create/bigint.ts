@@ -23,3 +23,11 @@ Test('Should Create 4', () => {
   const T = Type.BigInt({ exclusiveMinimum: 10 })
   Assert.IsEqual(Value.Create(T), BigInt(11))
 })
+Test('Should Create 5', () => {
+  const T = Type.BigInt({ maximum: -10 })
+  Assert.IsEqual(Value.Create(T), BigInt(-10))
+})
+Test('Should Create 6', () => {
+  const T = Type.BigInt({ exclusiveMaximum: 0 })
+  Assert.IsEqual(Value.Create(T), BigInt(-1))
+})

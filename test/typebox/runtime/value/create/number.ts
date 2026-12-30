@@ -23,3 +23,19 @@ Test('Should Create 4', () => {
   const T = Type.Number({ exclusiveMinimum: 10 })
   Assert.IsEqual(Value.Create(T), 11)
 })
+Test('Should Create 5', () => {
+  const T = Type.Number({ maximum: -10 })
+  Assert.IsEqual(Value.Create(T), -10)
+})
+Test('Should Create 6', () => {
+  const T = Type.Number({ exclusiveMaximum: 0 })
+  Assert.IsEqual(Value.Create(T), -1)
+})
+Test('Should Create 7', () => {
+  const T = Type.Number({ exclusiveMinimum: 10, maximum: 10.5 })
+  Assert.IsEqual(Value.Create(T), 10.5)
+})
+Test('Should Create 8', () => {
+  const T = Type.Number({ minimum: 1, maximum: 5 })
+  Assert.IsEqual(Value.Create(T), 1)
+})

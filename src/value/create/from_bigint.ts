@@ -29,12 +29,17 @@ THE SOFTWARE.
 // deno-fmt-ignore-file
 
 import type { TProperties, TBigInt } from '../../type/index.ts'
-import { IsExclusiveMinimum, IsMinimum } from '../../schema/types/index.ts'
+import { IsExclusiveMaximum, IsExclusiveMinimum, IsMaximum, IsMinimum } from '../../schema/types/index.ts'
 
 export function FromBigInt(_context: TProperties, type: TBigInt): unknown {
-  return (
+  const value = (
     IsExclusiveMinimum(type) ? BigInt(type.exclusiveMinimum) + BigInt(1) :
     IsMinimum(type) ? BigInt(type.minimum) :
     BigInt(0)
+  )
+  return (
+    IsMaximum(type) && value > BigInt(type.maximum) ? BigInt(type.maximum) :
+    IsExclusiveMaximum(type) && value >= BigInt(type.exclusiveMaximum) ? BigInt(type.exclusiveMaximum) - BigInt(1) :
+    value
   )
 }

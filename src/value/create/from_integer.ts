@@ -30,12 +30,17 @@ THE SOFTWARE.
 
 import { Guard } from '../../guard/index.ts'
 import type { TProperties, TInteger } from '../../type/index.ts'
-import { IsExclusiveMinimum, IsMinimum } from '../../schema/types/index.ts'
+import { IsExclusiveMaximum, IsExclusiveMinimum, IsMaximum, IsMinimum } from '../../schema/types/index.ts'
 
 export function FromInteger(_context: TProperties, type: TInteger): unknown {
-  return (
+  const value = (
     (IsExclusiveMinimum(type) && Guard.IsNumber(type.exclusiveMinimum)) ? type.exclusiveMinimum + 1 :
     IsMinimum(type) ? type.minimum :
     0
+  )
+  return (
+    (IsMaximum(type) && Guard.IsNumber(type.maximum)) && value > type.maximum ? Math.floor(type.maximum) :
+    (IsExclusiveMaximum(type) && Guard.IsNumber(type.exclusiveMaximum)) && value >= type.exclusiveMaximum ? Math.ceil(type.exclusiveMaximum) - 1 :
+    value
   )
 }
