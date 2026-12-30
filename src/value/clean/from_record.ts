@@ -41,7 +41,7 @@ import { GetAdditionalProperties } from './additional.ts'
 export function FromRecord(context: TProperties, type: TRecord, value: unknown): unknown {
   if (!Guard.IsObject(value)) return value
   const additionalProperties = GetAdditionalProperties(type)
-  const [recordPattern, recordValue] = [new RegExp(RecordPattern(type)), RecordValue(type)]
+  const [recordPattern, recordValue] = [new RegExp(RecordPattern(type), 'u'), RecordValue(type)]
   for (const key of Guard.Keys(value)) {
     if (recordPattern.test(key)) {
       value[key] = FromType(context, recordValue, value[key])

@@ -37,7 +37,7 @@ import { FromType } from './from_type.ts'
 
 export function FromRecord(context: TProperties, type: TRecord, value: unknown): unknown {
   if (!Guard.IsObjectNotArray(value)) return value
-  const recordKey = new RegExp(RecordPattern(type)), recordValue = RecordValue(type), valueKeys = Guard.Keys(value)
+  const recordKey = new RegExp(RecordPattern(type), 'u'), recordValue = RecordValue(type), valueKeys = Guard.Keys(value)
   // PatternProperties
   for (const valueKey of valueKeys) {
     if (Guard.IsUnsafePropertyKey(valueKey)) continue

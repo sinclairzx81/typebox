@@ -39,7 +39,7 @@ import { FromType } from './from_type.ts'
 export function FromRecord(context: TProperties, type: TRecord, value: unknown): unknown {
   if (Check(context, type, value)) return value
   if (Guard.IsNull(value) || !Guard.IsObject(value) || Guard.IsArray(value)) return Create(context, type)
-  const recordKey = new RegExp(RecordPattern(type)), recordValue = RecordValue(type), evaluatedKeys = new Set<string>()
+  const recordKey = new RegExp(RecordPattern(type), 'u'), recordValue = RecordValue(type), evaluatedKeys = new Set<string>()
   // PatternProperties
   const result = {} as Record<string, unknown>
   for (const [key, value_] of Guard.Entries(value)) {
