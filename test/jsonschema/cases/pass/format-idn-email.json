@@ -269,6 +269,12 @@
         "description": "a trailing carriage return is not valid",
         "data": "δοκιμή@example.com\r",
         "valid": false
+      },
+      {
+        "description": "an octet greater than 255 in an address-literal is invalid",
+        "comment": "https://www.rfc-editor.org/rfc/rfc5321#section-4.1.3 Snum is a decimal integer in the range 0 through 255",
+        "data": "user@[192.0.2.300]",
+        "valid": false
       }
     ]
   }
