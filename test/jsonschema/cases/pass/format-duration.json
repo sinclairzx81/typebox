@@ -140,6 +140,11 @@
         "valid": false
       },
       {
+        "description": "weeks cannot be combined with days",
+        "data": "P1W2D",
+        "valid": false
+      },
+      {
         "description": "invalid non-ASCII '২' (a Bengali 2)",
         "data": "P২Y",
         "valid": false
