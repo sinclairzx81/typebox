@@ -533,7 +533,7 @@ export function WithMapping(input: [unknown, unknown] | []): unknown {
   return Guard.IsEqual(input.length, 2) ? input[1] : []
 }
 // -------------------------------------------------------------------
-// Factor: [KeyOf, Base, IndexArray, Extends, With]
+// Factor: [KeyOf, Readonly, Base, IndexArray, Extends, With]
 // -------------------------------------------------------------------
 type TFactorIndexArray<Type extends T.TSchema, IndexArray extends unknown[]> = (
   IndexArray extends [infer Left extends T.TSchema[], ...infer Right extends unknown[]] ? (
@@ -552,11 +552,16 @@ type TFactorWith<Type extends T.TSchema, With extends unknown> = (
     ? S.TWithDeferred<Type, With>
     : Type
 )
-export type TFactorMapping<Input extends [unknown, unknown, unknown, unknown, unknown]> = (
-  Input extends [infer KeyOf extends boolean, infer Type extends T.TSchema, infer IndexArray extends unknown[], infer Extend extends unknown[], infer WithClause extends unknown]
+type TFactorReadonly<Type extends T.TSchema, Readonly extends boolean> = (
+  Readonly extends true
+    ? S.TAddImmutableDeferred<Type>
+    : Type
+)
+export type TFactorMapping<Input extends [unknown, unknown, unknown, unknown, unknown, unknown]> = (
+  Input extends [infer KeyOf extends boolean, infer Readonly extends boolean, infer Type extends T.TSchema, infer IndexArray extends unknown[], infer Extend extends unknown[], infer WithClause extends unknown]
     ? TFactorWith<KeyOf extends true
-        ? TFactorExtends<S.TKeyOfDeferred<TFactorIndexArray<Type, IndexArray>>, Extend>
-        : TFactorExtends<TFactorIndexArray<Type, IndexArray>, Extend>
+        ? TFactorExtends<S.TKeyOfDeferred<TFactorReadonly<TFactorIndexArray<Type, IndexArray>, Readonly>>, Extend>
+        : TFactorExtends<TFactorReadonly<TFactorIndexArray<Type, IndexArray>, Readonly>, Extend>
       , WithClause>
     : never
 )
@@ -572,6 +577,11 @@ function FactorIndexArray(Type: T.TSchema, indexArray: unknown[]): T.TSchema {
   }, Type)
 }
 // deno-coverage-ignore-stop
+function FactorReadonly(type: T.TSchema, readonly: boolean): T.TSchema {
+  return readonly
+    ? S.AddImmutableDeferred(type)
+    : type
+}
 function FactorExtends(type: T.TSchema, extend: T.TSchema[]): T.TSchema {
   return Guard.IsEqual(extend.length, 3)
     ? S.ConditionalDeferred(type, extend[0], extend[1], extend[2])
@@ -582,11 +592,11 @@ function FactorWith(type: T.TSchema, withClause: unknown): T.TSchema {
     ? type
     : S.WithDeferred(type, withClause as T.TSchema)
 }
-export function FactorMapping(input: [unknown, unknown, unknown, unknown, unknown]): unknown {
-  const [keyOf, type, indexArray, extend, withClause] = input as [boolean, T.TSchema, unknown[], T.TSchema[], unknown]
+export function FactorMapping(input: [unknown, unknown, unknown, unknown, unknown, unknown]): unknown {
+  const [keyOf, readonly, type, indexArray, extend, withClause] = input as [boolean, boolean, T.TSchema, unknown[], T.TSchema[], unknown]
   return FactorWith(keyOf
-    ? FactorExtends(S.KeyOfDeferred(FactorIndexArray(type, indexArray)), extend)
-    : FactorExtends(FactorIndexArray(type, indexArray), extend), withClause)
+    ? FactorExtends(S.KeyOfDeferred(FactorReadonly(FactorIndexArray(type, indexArray), readonly)), extend)
+    : FactorExtends(FactorReadonly(FactorIndexArray(type, indexArray), readonly), extend), withClause)
 }
 // ------------------------------------------------------------------
 //
