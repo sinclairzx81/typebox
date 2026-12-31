@@ -502,3 +502,12 @@ Test('Should round trip property key with tilde and slash', () => {
   AssertRoundTrip({ '~/': 1 }, { '~/': 2 })
   AssertRoundTrip({ '~/': 1 }, {})
 })
+Test('Should diff nested objects with distinct undefined keys and array-like objects', () => {
+  const diffUndefined = Value.Diff({ x: { a: undefined } }, { x: { b: undefined } })
+  Assert.IsEqual(diffUndefined.length > 0, true)
+  const patchedUndefined = Value.Patch({ x: { a: undefined } }, diffUndefined) as { x: Record<string, unknown> }
+  Assert.IsEqual(Object.prototype.hasOwnProperty.call(patchedUndefined.x, 'b'), true)
+  Assert.IsEqual(Object.prototype.hasOwnProperty.call(patchedUndefined.x, 'a'), false)
+  const diffArray = Value.Diff({ x: { length: 0 } }, { x: [] })
+  Assert.IsEqual(diffArray, [Update('/x', [])])
+})

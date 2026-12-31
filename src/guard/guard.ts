@@ -233,10 +233,10 @@ export function Values(value: Record<PropertyKey, unknown>): unknown[] {
 // IsDeepEqual
 // ------------------------------------------------------------------
 function DeepEqualObject(left: Record<PropertyKey, unknown>, right: unknown): boolean {
-  if (!IsObject(right)) return false
+  if (!IsObjectNotArray(right)) return false
   const keys = Keys(left)
   return IsEqual(keys.length, Keys(right).length) &&
-    keys.every((key) => IsDeepEqual(left[key], right[key]))
+    keys.every((key) => Object.prototype.hasOwnProperty.call(right, key) && IsDeepEqual(left[key], right[key]))
 }
 function DeepEqualArray(left: unknown[], right: unknown): boolean {
   return IsArray(right) && IsEqual(left.length, right.length) &&
