@@ -218,3 +218,88 @@ Test('Should Coverage 19', () => {
   Assert.IsFalse(Schema.Check(schema, 3))
   Assert.IsFalse(Schema.Errors(schema, 3)[0])
 })
+// ------------------------------------------------------------------
+// AdditionalProperties: Independent PatternProperties Matching
+//
+// Each patternProperties entry must be tested independently rather
+// than combined into a single RegExp, otherwise capturing groups
+// shift backreference indices (e.g. `\1`).
+// ------------------------------------------------------------------
+Test('Should Coverage 20', () => {
+  const schema = {
+    type: 'object',
+    patternProperties: { '^([a-z])\\1$': { type: 'number' } },
+    additionalProperties: false
+  }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.Check({ aa: 1 }))
+  Assert.IsTrue(Schema.Check(schema, { aa: 1 }))
+  Assert.IsEqual(Schema.Errors(schema, { aa: 1 }), [true, []])
+  Assert.IsFalse(validator.Check({ a: 'bad' }))
+  Assert.IsFalse(Schema.Check(schema, { a: 'bad' }))
+  Assert.IsFalse(Schema.Errors(schema, { a: 'bad' })[0])
+  Assert.IsFalse(validator.Check({ ab: 1 }))
+  Assert.IsFalse(Schema.Check(schema, { ab: 1 }))
+  Assert.IsFalse(Schema.Errors(schema, { ab: 1 })[0])
+})
+Test('Should Coverage 21', () => {
+  const schema = {
+    type: 'object',
+    patternProperties: { '^([a-z])\\1$': { type: 'number' } },
+    additionalProperties: { type: 'string' }
+  }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.Check({ aa: 1, b: 'ok' }))
+  Assert.IsTrue(Schema.Check(schema, { aa: 1, b: 'ok' }))
+  Assert.IsEqual(Schema.Errors(schema, { aa: 1, b: 'ok' }), [true, []])
+  Assert.IsFalse(validator.Check({ a: 123 }))
+  Assert.IsFalse(Schema.Check(schema, { a: 123 }))
+  Assert.IsFalse(Schema.Errors(schema, { a: 123 })[0])
+})
+Test('Should Coverage 22', () => {
+  const schema = {
+    type: 'object',
+    patternProperties: {
+      '^(foo)$': { type: 'string' },
+      '^([a-z])\\1$': { type: 'number' }
+    },
+    additionalProperties: false
+  }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.Check({ foo: 'ok', aa: 1 }))
+  Assert.IsTrue(Schema.Check(schema, { foo: 'ok', aa: 1 }))
+  Assert.IsEqual(Schema.Errors(schema, { foo: 'ok', aa: 1 }), [true, []])
+  Assert.IsFalse(validator.Check({ a: 'bad' }))
+  Assert.IsFalse(Schema.Check(schema, { a: 'bad' }))
+  Assert.IsFalse(Schema.Errors(schema, { a: 'bad' })[0])
+})
+Test('Should Coverage 23', () => {
+  const schema = {
+    type: 'object',
+    properties: { x: { type: 'number' }, 'a.b': { type: 'boolean' } },
+    patternProperties: { '^([a-z])\\1$': { type: 'number' } },
+    additionalProperties: false
+  }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.Check({ x: 1, 'a.b': true, bb: 2 }))
+  Assert.IsTrue(Schema.Check(schema, { x: 1, 'a.b': true, bb: 2 }))
+  Assert.IsEqual(Schema.Errors(schema, { x: 1, 'a.b': true, bb: 2 }), [true, []])
+  Assert.IsFalse(validator.Check({ x: 1, b: 'bad' }))
+  Assert.IsFalse(Schema.Check(schema, { x: 1, b: 'bad' }))
+  Assert.IsFalse(Schema.Errors(schema, { x: 1, b: 'bad' })[0])
+  Assert.IsFalse(validator.Check({ axb: true }))
+  Assert.IsFalse(Schema.Check(schema, { axb: true }))
+  Assert.IsFalse(Schema.Errors(schema, { axb: true })[0])
+})
+Test('Should Coverage 24', () => {
+  const schema = {
+    type: 'object',
+    patternProperties: { '^([a-z])\\1$': { type: 'number' } },
+    additionalProperties: true,
+    unevaluatedProperties: false
+  }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.Check({ aa: 1, a: 'ok' }))
+  Assert.IsTrue(Schema.Check(schema, { aa: 1, a: 'ok' }))
+  Assert.IsEqual(Schema.Errors(schema, { aa: 1, a: 'ok' }), [true, []])
+})

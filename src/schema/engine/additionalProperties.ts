@@ -51,25 +51,36 @@ function IsAdditionalPropertiesIgnored(context: BuildContext, additionalProperti
       (G.IsObject(additionalProperties) && G.IsEqual(G.Keys(additionalProperties).length, 0)))
 }
 // ------------------------------------------------------------------
-// Optimization: GetPropertiesPattern
+// KnownProperties
 //
-// Constructs a regular expression that matches all property keys
-// and pattern properties defined in a schema. This approach unifies
-// handling of both property types, avoiding separate logic paths.
-//
-// If no keys or patterns are present, it returns a pattern that
-// matches nothing: '(?!)'.
-//
+// Tests whether a key is covered by `properties` or any pattern in
+// `patternProperties`. Each pattern is evaluated independently so
+// capturing groups and backreferences (e.g. `\1`) preserve their
+// own group numbering.
 // ------------------------------------------------------------------
-function GetPropertyKeyAsPattern(key: string): string {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return `^${escaped}$`
+function BuildIsKnownProperty(schema: Schema.XSchemaObject, key: string): string {
+  const checks: string[] = []
+  if (Schema.IsProperties(schema)) {
+    const keys = G.Keys(schema.properties)
+    if (!G.IsEqual(keys.length, 0)) {
+      const properties = Externals.CreateVariable(new Set(keys))
+      checks.push(E.Call(E.Member(properties, 'has'), [key]))
+    }
+  }
+  if (Schema.IsPatternProperties(schema)) {
+    for (const pattern of G.Keys(schema.patternProperties)) {
+      const regexp = Externals.CreateVariable(UnicodeRegExp(pattern))
+      checks.push(E.Call(E.Member(regexp, 'test'), [key]))
+    }
+  }
+  return E.ReduceOr(checks)
 }
-function GetPropertiesPattern(schema: Schema.XSchemaObject): string {
-  const patterns: string[] = []
-  if (Schema.IsPatternProperties(schema)) patterns.push(...G.Keys(schema.patternProperties))
-  if (Schema.IsProperties(schema)) patterns.push(...G.Keys(schema.properties).map(GetPropertyKeyAsPattern))
-  return G.IsEqual(patterns.length, 0) ? '(?!)' : `(${patterns.join('|')})`
+function CreateIsKnownProperty(schema: Schema.XSchemaObject): (key: string) => boolean {
+  const properties = Schema.IsProperties(schema) ? new Set(G.Keys(schema.properties)) : null
+  const patterns = Schema.IsPatternProperties(schema) ? G.Keys(schema.patternProperties).map(UnicodeRegExp) : []
+  return (key: string) =>
+    (!G.IsNull(properties) && properties.has(key)) ||
+    G.Some(patterns, (regexp) => regexp.test(key))
 }
 // ------------------------------------------------------------------
 // BuildAdditionalPropertiesFast (AdditionalProperties False)
@@ -99,11 +110,11 @@ function BuildAdditionalPropertiesFast(_context: BuildContext, schema: Schema.XA
 // ------------------------------------------------------------------
 function BuildAdditionalPropertiesStandard(stack: Stack.XStack, context: BuildContext, schema: Schema.XAdditionalProperties, value: string): string {
   const [key, _index] = [Unique.CreateUnique(), Unique.CreateUnique()]
-  const regexp = Externals.CreateVariable(UnicodeRegExp(GetPropertiesPattern(schema)))
+  const isKey = BuildIsKnownProperty(schema, key)
   const isSchema = BuildSchemaPushStack(stack, context, schema.additionalProperties, `${value}[${key}]`)
-  const isKey = E.Call(E.Member(regexp, 'test'), [key])
   const addKey = context.AddKey(key)
-  const guarded = context.UseUnevaluated() ? E.Or(isKey, E.And(isSchema, addKey)) : E.Or(isKey, isSchema)
+  const check = context.UseUnevaluated() ? E.And(isSchema, addKey) : isSchema
+  const guarded = G.IsEqual(isKey, 'false') ? check : E.Or(isKey, check)
   const result = E.Every(E.Keys(value), E.Constant(0), [key, _index], guarded)
   return result
 }
@@ -120,9 +131,9 @@ export function BuildAdditionalProperties(stack: Stack.XStack, context: BuildCon
 // Check
 // ------------------------------------------------------------------
 export function CheckAdditionalProperties(stack: Stack.XStack, context: CheckContext, schema: Schema.XAdditionalProperties, value: Record<PropertyKey, unknown>): boolean {
-  const regexp = UnicodeRegExp(GetPropertiesPattern(schema))
+  const isKnownProperty = CreateIsKnownProperty(schema)
   const isAdditionalProperties = G.Every(G.Keys(value), 0, (key, _index) => {
-    return regexp.test(key) ||
+    return isKnownProperty(key) ||
       (CheckSchemaPushStack(stack, context, schema.additionalProperties, value[key]) && context.AddKey(key))
   })
   return isAdditionalProperties
@@ -131,12 +142,12 @@ export function CheckAdditionalProperties(stack: Stack.XStack, context: CheckCon
 // Error
 // ------------------------------------------------------------------
 export function ErrorAdditionalProperties(stack: Stack.XStack, context: ErrorContext, schemaPath: string, instancePath: string, schema: Schema.XAdditionalProperties, value: Record<PropertyKey, unknown>): boolean {
-  const regexp = UnicodeRegExp(GetPropertiesPattern(schema))
+  const isKnownProperty = CreateIsKnownProperty(schema)
   const additionalProperties: string[] = []
   const isAdditionalProperties = G.EveryAll(G.Keys(value), 0, (key, _index) => {
     const nextSchemaPath = `${schemaPath}/additionalProperties`
     const nextInstancePath = `${instancePath}/${Pointer.EncodeFragment(key)}`
-    const isAdditionalProperty = regexp.test(key) ||
+    const isAdditionalProperty = isKnownProperty(key) ||
       (ErrorSchemaPushStack(stack, context, nextSchemaPath, nextInstancePath, schema.additionalProperties, value[key]) && context.AddKey(key))
 
     if (!isAdditionalProperty) additionalProperties.push(key)
