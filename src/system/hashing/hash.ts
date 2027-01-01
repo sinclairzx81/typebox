@@ -235,7 +235,7 @@ function FromSymbol(value: symbol): void {
 // ------------------------------------------------------------------
 function FromTypeArray(value: GlobalsGuard.TTypeArray): void {
   FNV1A64_OP(ByteMarker.TypeArray)
-  const buffer = new Uint8Array(value.buffer)
+  const buffer = new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
   FromValue(buffer.length)
   for (let i = 0; i < buffer.length; i++) {
     FNV1A64_OP(buffer[i])

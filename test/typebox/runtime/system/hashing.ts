@@ -91,6 +91,11 @@ Test('Should hash Uint8Array', () => {
   const B = Hashing.Hash(new Uint8Array([0, 2, 2, 3]))
   Assert.NotEqual(A, B)
 })
+Test('Should hash Uint8Array view by its visible bytes', () => {
+  const buffer = new Uint8Array([9, 1, 2, 9])
+  Assert.IsEqual(Hashing.Hash(buffer.subarray(1, 3)), Hashing.Hash(new Uint8Array([1, 2])))
+  Assert.NotEqual(Hashing.Hash(buffer.subarray(1, 3)), Hashing.Hash(buffer))
+})
 Test('Should hash undefined', () => {
   Assert.IsEqual('string', typeof Hashing.Hash(undefined))
   const A = Hashing.Hash(undefined)
