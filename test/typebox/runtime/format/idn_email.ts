@@ -136,3 +136,30 @@ Test('Should IsIdnEmail 32', () => {
 Test('Should IsIdnEmail 33', () => {
   Assert.IsFalse(Format.IsIdnEmail('user@..例子.测试'))
 })
+Test('Should IsIdnEmail 34', () => {
+  Assert.IsTrue(Format.IsIdnEmail('δοκιμή@[IPv6:2001:db8::1]'))
+})
+Test('Should IsIdnEmail 35', () => {
+  Assert.IsTrue(Format.IsIdnEmail('δοκιμή@[192.0.2.1]'))
+})
+Test('Should IsIdnEmail 36', () => {
+  Assert.IsTrue(Format.IsIdnEmail('"δοκ@ιμή"@[ipv6:::1]'))
+})
+Test('Should IsIdnEmail 37', () => {
+  Assert.IsTrue(Format.IsIdnEmail('δοκιμή@[IPv6:::ffff:192.0.2.1]'))
+})
+Test('Should IsIdnEmail 38', () => {
+  Assert.IsFalse(Format.IsIdnEmail('user@[192.0.2.300]'))
+})
+Test('Should IsIdnEmail 39', () => {
+  Assert.IsFalse(Format.IsIdnEmail('δοκιμή@[IPv6:2001:db8:::1]'))
+})
+Test('Should IsIdnEmail 40', () => {
+  Assert.IsFalse(Format.IsIdnEmail('δοκιμή@[IPv6:192.0.2.1]'))
+})
+Test('Should IsIdnEmail 41', () => {
+  Assert.IsFalse(Format.IsIdnEmail('.δοκιμή@[IPv6:2001:db8::1]'))
+})
+Test('Should IsIdnEmail 42', () => {
+  Assert.IsFalse(Format.IsIdnEmail('δοκιμή@[IPv6:2001:db8::1]\n'))
+})

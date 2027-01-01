@@ -15,23 +15,5 @@
         "valid": true
       }
     ]
-  },
-  {
-    "description": "validation of an internationalized e-mail addresses",
-    "compatibility": "7",
-    "tags": [
-      "format-assertion"
-    ],
-    "schema": {
-      "format": "idn-email"
-    },
-    "tests": [
-      {
-        "description": "a non-ASCII local part with an IPv6-address-literal is valid",
-        "comment": "https://www.rfc-editor.org/rfc/rfc5321#section-4.1.3 IPv6-address-literal = \"IPv6:\" IPv6-addr",
-        "data": "δοκιμή@[IPv6:2001:db8::1]",
-        "valid": true
-      }
-    ]
   }
 ]
