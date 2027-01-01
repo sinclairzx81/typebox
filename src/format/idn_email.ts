@@ -26,8 +26,11 @@ THE SOFTWARE.
 
 ---------------------------------------------------------------------------*/
 
+import { IsIPv4 } from './ipv4.ts'
+import { IsIPv6 } from './ipv6.ts'
+
 const IdnEmail =
-  /^(?:[A-Za-z0-9!#$%&'*+\/=?^_`{|}~\u{0080}-\u{10FFFF}-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~\u{0080}-\u{10FFFF}-]+)*|"(?:[^"\\]|\\.)*")@[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,62})(?<!-)(?:\.[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,62})(?<!-))*$/iu
+  /^(?:[A-Za-z0-9!#$%&'*+\/=?^_`{|}~\u{0080}-\u{10FFFF}-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~\u{0080}-\u{10FFFF}-]+)*|"(?:[^"\\]|\\.)*")@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,62})(?<!-)(?:\.[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,62})(?<!-))*|\[([^\]]+)\])$/iu
 
 /**
  * Returns true if the value is an IdnEmail
@@ -35,5 +38,11 @@ const IdnEmail =
  * @specification https://datatracker.ietf.org/doc/html/rfc6531
  */
 export function IsIdnEmail(value: string): boolean {
-  return IdnEmail.test(value.normalize('NFC'))
+  const matches = IdnEmail.exec(value.normalize('NFC'))
+  if (!matches) return false
+
+  const address = matches[1]
+  if (address === undefined) return true
+  if (address.slice(0, 5).toLowerCase() === 'ipv6:') return IsIPv6(address.slice(5))
+  return IsIPv4(address)
 }
