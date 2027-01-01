@@ -320,3 +320,17 @@ Test('Should Union 21', () => {
     Assert.IsEqual(E, { x: 1, y: 2 })
   })
 }
+// ------------------------------------------------------------------
+// UnionPrioritySort: Cyclic
+// ------------------------------------------------------------------
+const BroadFirst = Type.Union([
+  Type.Object({ x: Type.Number() }),
+  Type.Object({ x: Type.Number(), y: NumberToString })
+])
+Test('Should Union 22', () => {
+  const T = Type.Cyclic({ Node: Type.Object({ value: BroadFirst }) }, 'Node')
+  const D = Value.Decode(T, { value: { x: 1, y: 2 } })
+  const E = Value.Encode(T, D)
+  Assert.IsEqual(D, { value: { x: 1, y: '2' } })
+  Assert.IsEqual(E, { value: { x: 1, y: 2 } })
+})

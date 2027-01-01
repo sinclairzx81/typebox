@@ -260,3 +260,27 @@ Test('Should Clean 26', () => {
   Assert.IsEqual(A, { customColor: 'Red' })
   Settings.Reset()
 })
+// ------------------------------------------------------------------
+// UnionPrioritySort: Cyclic and AdditionalProperties
+// ------------------------------------------------------------------
+const Broad = Type.Object({ x: Type.Number() })
+const Narrow = Type.Object({ x: Type.Number(), y: Type.Number() })
+const BroadFirst = Type.Union([Broad, Narrow])
+
+Test('Should Clean 27', () => {
+  const T = Type.Cyclic({
+    Node: Type.Object({ value: BroadFirst, nodes: Type.Array(Type.Ref('Node')) })
+  }, 'Node')
+  const R = Value.Clean(T, { value: { x: 1, y: 2, w: 4 }, nodes: [{ value: { x: 1, y: 2 }, nodes: [] }] })
+  Assert.IsEqual(R, { value: { x: 1, y: 2 }, nodes: [{ value: { x: 1, y: 2 }, nodes: [] }] })
+})
+Test('Should Clean 28', () => {
+  const T = Type.Object({}, { additionalProperties: BroadFirst })
+  const R = Value.Clean(T, { a: { x: 1, y: 2, w: 4 } })
+  Assert.IsEqual(R, { a: { x: 1, y: 2 } })
+})
+Test('Should Clean 29', () => {
+  const T = Type.Record(Type.String({ pattern: '^a$' }), Type.Number(), { additionalProperties: BroadFirst })
+  const R = Value.Clean(T, { a: 1, b: { x: 1, y: 2, w: 4 } })
+  Assert.IsEqual(R, { a: 1, b: { x: 1, y: 2 } })
+})
