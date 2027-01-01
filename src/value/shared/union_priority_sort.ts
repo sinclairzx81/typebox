@@ -33,14 +33,17 @@ import { Memory } from '../../system/memory/index.ts'
 import { type TSchema } from '../../type/index.ts'
 import { type TProperties } from '../../type/index.ts'
 import { Array as _Array_, ArrayOptions, IsArray } from '../../type/index.ts'
+import { Cyclic, IsCyclic } from '../../type/index.ts'
 import { Intersect, IsIntersect } from '../../type/index.ts'
 import { IsObject, Object as _Object_ } from '../../type/index.ts'
+import { type TSchemaOptions } from '../../type/index.ts'
 import { IsRecord, Record, RecordPattern, RecordValue, type TRecord } from '../../type/index.ts'
 import { String, type TString } from '../../type/index.ts'
 import { IsTuple, Tuple } from '../../type/index.ts'
 import { IsUnion, Union } from '../../type/index.ts'
 
 import { Priority } from '../../type/index.ts'
+import { IsAdditionalProperties } from '../../schema/types/index.ts'
 
 // ------------------------------------------------------------------
 // Modifiers (Mutable)
@@ -66,6 +69,14 @@ function FromProperties(properties: TProperties): TProperties {
     result[key] = FromType(properties[key])
   }
   return result
+}
+// ------------------------------------------------------------------
+// AdditionalProperties
+// ------------------------------------------------------------------
+function FromAdditionalProperties(type: TSchema): TSchemaOptions {
+  return IsAdditionalProperties(type) && Guard.IsObject(type.additionalProperties)
+    ? { additionalProperties: FromType(type.additionalProperties) }
+    : {}
 }
 // ------------------------------------------------------------------
 // FromRecordKey
@@ -97,10 +108,11 @@ function FromTypes(types: TSchema[]): TSchema[] {
 function FromType(type: TSchema): TSchema {
   const next = (
     IsArray(type) ? _Array_(FromType(type.items), ArrayOptions(type)) :
+    IsCyclic(type) ? Cyclic(FromProperties(type.$defs), type.$ref) :
     IsIntersect(type) ? Intersect(FromTypes(type.allOf)) :
     IsUnion(type) ? Union(FromPriorityTypes(type.anyOf)) :
-    IsObject(type) ? _Object_(FromProperties(type.properties)) :
-    IsRecord(type) ? Record(FromRecordKey(type), FromType(RecordValue(type))) :
+    IsObject(type) ? _Object_(FromProperties(type.properties), FromAdditionalProperties(type)) :
+    IsRecord(type) ? Record(FromRecordKey(type), FromType(RecordValue(type)), FromAdditionalProperties(type)) :
     IsTuple(type) ? Tuple(FromTypes(type.items)) :
     type
   )
